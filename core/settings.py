@@ -209,6 +209,7 @@ def save_config(cfg: AppConfig):
     CONFIG_PATH.write_text(json.dumps(dump, indent=2), encoding="utf-8")
 
 
+# In core/settings.py -> to_legacy_cfg_dict(cfg: AppConfig)
 def to_legacy_cfg_dict(cfg: AppConfig) -> dict:
     sec = load_secrets()
     ai_studio = cfg.get_provider(cfg.decisions.provider_id) or cfg.get_provider("google_ai_studio")
@@ -219,19 +220,6 @@ def to_legacy_cfg_dict(cfg: AppConfig) -> dict:
             dec_dict["endpoint"] = f"{ai_studio.base_url.rstrip('/')}/decisions"
     else:
         dec_dict["api_key"] = ""
-    return {
-        "decisions": dec_dict,
-        "market": {
-            "symbol": cfg.market.symbols[0] if cfg.market.symbols else "BTCUSDT",
-            "symbols": cfg.market.symbols,
-            "starting_balance": cfg.market.starting_balance,
-        },
-        "risk": cfg.risk.model_dump(),
-    }
-    sec = load_secrets()
-    ai_studio = cfg.get_provider(cfg.decisions.provider_id) or cfg.get_provider("google_ai_studio")
-    dec_dict = cfg.decisions.model_dump()
-    dec_dict["api_key"] = resolve_api_key(ai_studio, sec) if ai_studio else ""
     return {
         "decisions": dec_dict,
         "market": {
