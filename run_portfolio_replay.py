@@ -263,7 +263,7 @@ async def run_episode(
                     or slots_full
                     or heat_full
                     or (sym in ai_broker.CRYPTO_CLUSTER and ai_broker.has_active_crypto_risk())
-                    or (rsi > 78.0 or rsi < 22.0)
+                    or (rsi > 84.0 or rsi < 16.0)
                     or dist_ema20_atr > 2.8
                     or not (can_long or can_short)
                 ):

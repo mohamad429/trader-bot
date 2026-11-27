@@ -189,6 +189,7 @@ class GeminiDecisionGate:
             },
             "4h": {
                 "regime": h4["regime"],
+                "trend_phase": h4.get("trend_phase", "UNKNOWN"),
                 "structure": h4.get("structure", "UNKNOWN"),
                 "ema20_above_ema50": h4.get("ema20_above_ema50", h4["ema20"] > h4["ema50"]),
                 "ema20_vs_ema50_atr": h4.get("ema20_vs_ema50_atr", 0.0),
@@ -242,15 +243,18 @@ class GeminiDecisionGate:
                 "trade_action": {
                     "type": "choice",
                     "instructions": (
-                        "Pick the best swing trading action right now based on the 1D and 4H ATR-normalized metrics. "
-                        "Take open_long or open_short when 1D and 4H trend direction agree and price offers a clean "
-                        "pullback toward EMA20/EMA50 or a momentum continuation/breakout (|dist_ema20_atr| <= 2.2). "
-                        "Choose hold when structure is mixed, sideways/choppy, or price is overextended far from EMA20."
+                        "Pick the best swing trading action right now using trend_phase and the 1D/4H ATR metrics. "
+                        "PULLBACK_IN_UPTREND or CONTINUATION_UPTREND favors open_long; BOUNCE_IN_DOWNTREND or "
+                        "CONTINUATION_DOWNTREND favors open_short. IMPORTANT: (1) A 1-3 bar green bounce inside a "
+                        "downtrend (or red dip inside an uptrend) is a textbook pullback entry, NOT mixed structure; "
+                        "(2) Strong ADX trends stay near 30-bar range extremes and stay oversold/overbought for days, "
+                        "so do NOT skip trend continuations purely due to low/high RSI or range position. "
+                        "Choose hold only in MIXED_OR_TRANSITION, OVEREXTENDED, or flat sideways chop."
                     ),
                     "criteria": {
-                        "open_long": "1D and 4H trend bullish with a clean pullback toward EMA20/EMA50 or bullish continuation/breakout.",
-                        "open_short": "1D and 4H trend bearish with a clean bounce into EMA20/EMA50 or bearish continuation/breakdown.",
-                        "hold": "Sideways chop, conflicting 1D/4H trends, or chasing far from EMA20.",
+                        "open_long": "PULLBACK_IN_UPTREND or CONTINUATION_UPTREND with aligned 1D/4H bullish momentum.",
+                        "open_short": "BOUNCE_IN_DOWNTREND or CONTINUATION_DOWNTREND with aligned 1D/4H bearish momentum.",
+                        "hold": "MIXED_OR_TRANSITION, OVEREXTENDED, flat chop, or strong adverse structure.",
                     },
                 },
                 "setup_quality": {
