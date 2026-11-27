@@ -1,0 +1,58 @@
+name: Live Paper Trader (4H)
+
+on:
+  schedule:
+    # 2 minutes past every 4H UTC candle close (00:02, 04:02, 08:02, 12:02, 16:02, 20:02 UTC)
+    - cron: "2 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force decision scan even if this 4H bucket already ran"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-paper-trader
+  cancel-in-progress: false
+
+jobs:
+  trade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync
+
+      - name: Run 4H paper trading tick
+        env:
+          GEMINI_DECISIONS_API_KEY: ${{ secrets.GEMINI_DECISIONS_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TRADER_WEBHOOK_URL: ${{ secrets.TRADER_WEBHOOK_URL }}
+        run: |
+          EXTRA=""
+          if [ "${{ inputs.force }}" = "true" ]; then
+            EXTRA="--force"
+          fi
+          uv run python run_portfolio_live.py --ci-tick --max-daily-llm 18 $EXTRA
+
+      - name: Save live ledger & status dashboard
+        run: |
+          git config user.name "trader-bot[bot]"
+          git config user.email "trader-bot[bot]@users.noreply.github.com"
+          git add -f data/live_portfolio.db LIVE_STATUS.md
+          if ! git diff --cached --quiet; then
+            git commit -m "tick: $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi

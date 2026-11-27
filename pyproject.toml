@@ -1,0 +1,28 @@
+[project]
+name = "trader-bot"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.165.0",
+    "feedparser>=6.0.14",
+    "google-adk>=1.0.0",
+    "httpx>=0.29.0",
+    "litellm>=1.111.0",
+    "numpy>=2.4.6",
+    "pandas>=3.1.1",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
+    "requests>=2.34.2",
+    "textual>=8.2.8",
+    "tqdm>=4.70.1",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["etl*", "core*", "agents*"]

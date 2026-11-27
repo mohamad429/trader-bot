@@ -1,0 +1,43 @@
+llm:
+  provider: "google_ai_studio"
+  api_key: ""
+  api_key_env: "GEMINI_DECISIONS_API_KEY"
+  trader_model: "gemini-4-hydrogen"
+  fallback_models:
+    - "gemma-4-26b-a4b-it"
+
+decisions:
+  enabled: true
+  endpoint: "https://generativelanguage.googleapis.com/v1beta/decisions"
+  api_key: ""
+  model: "gemini-decision-1"
+  entry_conf_min: 0.62
+  escalate_threshold: 0.66
+  headline_relevance_min: 0.55
+  min_delay_sec: 1.2
+  max_tpm: 42000
+
+market:
+  symbol: "BTCUSDT"
+  # 24/7 liquid basket: Crypto anchor + High-beta alts + Physical Gold (PAXG)
+  symbols: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "PAXGUSDT"]
+  starting_balance: 1000.0
+
+risk:
+  risk_per_trade_pct: 0.02        # 2.0% standard risk ($20 on $1k)
+  high_conv_risk_pct: 0.03        # 3.0% risk when conf >= 75% or Hydrogen-confirmed
+  max_portfolio_risk_pct: 0.06    # HARD cap on total simultaneous at-risk $ across all open trades
+  max_open_positions: 3           # Up to 3 different assets open at once
+  min_rr: 2.0
+  min_confidence: 58
+  min_sl_atr_mult: 0.8
+  max_sl_atr_mult: 4.5
+  max_leverage: 2.0               # Max 2x per single asset
+  max_total_leverage: 3.5         # Max 3.5x across whole portfolio
+  fee_rate: 0.001
+  slippage_rate: 0.0005
+  daily_loss_limit_pct: 0.06      # 6% daily portfolio circuit breaker
+  cooldown_hours_after_loss: 12   # Per-symbol cooldown (doesn't block other coins!)
+  partial_tp_r: 1.2
+  trail_atr_mult: 1.8
+  max_stale_hours: 96

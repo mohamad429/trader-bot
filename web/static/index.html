@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TraderBot // Quant Management Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #070a10;
+      --surface: #0d121c;
+      --surface-2: #121927;
+      --border: rgba(148, 163, 184, 0.13);
+      --border-hover: rgba(148, 163, 184, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: radial-gradient(1200px 600px at 15% -10%, rgba(56, 189, 248, 0.07), transparent 60%),
+                  radial-gradient(900px 500px at 85% -10%, rgba(16, 185, 129, 0.05), transparent 60%),
+                  var(--bg);
+      color: #e2e8f0;
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .nums { font-variant-numeric: tabular-nums; }
+
+    /* Custom sleek dark scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.4); }
+
+    .card {
+      background: linear-gradient(180deg, rgba(19, 26, 40, 0.88), rgba(13, 18, 28, 0.94));
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    }
+    .card-soft {
+      background: rgba(9, 13, 21, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+    }
+    .inp {
+      background: #080c14;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      color: #f1f5f9;
+      width: 100%;
+      font-size: 0.82rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .inp:hover { border-color: var(--border-hover); }
+    .inp:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      border-radius: 0.55rem; font-weight: 600; font-size: 0.82rem;
+      padding: 0.5rem 0.95rem; transition: all 0.15s; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(180deg, #0ea5e9, #0284c7); color: #fff; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-success { background: linear-gradient(180deg, #10b981, #059669); color: #fff; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-danger { background: rgba(225, 29, 72, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .btn-danger:hover:not(:disabled) { background: rgba(225, 29, 72, 0.28); }
+    .btn-ghost { background: rgba(30, 41, 59, 0.65); color: #cbd5e1; border: 1px solid var(--border); }
+    .btn-ghost:hover:not(:disabled) { background: rgba(51, 65, 85, 0.75); color: #fff; }
+
+    .nav-pill {
+      padding: 0.45rem 0.9rem; border-radius: 0.55rem; font-size: 0.82rem; font-weight: 600;
+      color: #94a3b8; transition: all 0.15s; border: 1px solid transparent;
+    }
+    .nav-pill:hover { color: #e2e8f0; background: rgba(30, 41, 59, 0.45); }
+    .nav-pill.active { color: #38bdf8; background: rgba(56, 189, 248, 0.11); border-color: rgba(56, 189, 248, 0.25); }
+
+    .seg-btn {
+      flex: 1; padding: 0.38rem 0.5rem; font-size: 0.76rem; font-weight: 600;
+      border-radius: 0.42rem; color: #94a3b8; transition: all 0.15s;
+    }
+    .seg-btn.active { background: #1e293b; color: #38bdf8; box-shadow: 0 1px 4px rgba(0,0,0,0.35); }
+
+    /* Modern toggle switch */
+    .switch { position: relative; display: inline-flex; align-items: center; width: 34px; height: 19px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; background: #1e293b; border: 1px solid var(--border);
+      border-radius: 999px; transition: 0.2s; cursor: pointer;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 13px; width: 13px; left: 2px; top: 2px;
+      background: #94a3b8; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: rgba(14, 165, 233, 0.35); border-color: #38bdf8; }
+    .switch input:checked + .slider:before { transform: translateX(15px); background: #38bdf8; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.5rem;
+      border-radius: 999px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.02em;
+    }
+    .pulse-dot { animation: pulseGlow 1.6s infinite; }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080c14]/90 backdrop-blur-md">
+    <div class="max-w-[1640px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 font-bold mono text-sm">TB</div>
+        <div>
+          <div class="font-bold text-sm tracking-tight text-slate-100 leading-tight">TraderBot <span class="text-sky-400 font-normal">Desk</span></div>
+          <div class="text-[11px] text-slate-500 leading-tight">Decision-1 Gate + Multi-Provider Router</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-[#0d121c] p-1 rounded-lg border border-slate-800/80">
+        <button onclick="showTab('desk')" id="nav-desk" class="nav-pill active">Replay Desk</button>
+        <button onclick="showTab('providers')" id="nav-providers" class="nav-pill">Providers &amp; Models</button>
+        <button onclick="showTab('strategy')" id="nav-strategy" class="nav-pill">Risk &amp; Strategy</button>
+        <button onclick="showTab('data')" id="nav-data" class="nav-pill">Data &amp; History</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <div id="run-status-pill" class="badge bg-slate-800/90 text-slate-300 border border-slate-700/80">
+          <span class="w-2 h-2 rounded-full bg-slate-400" id="run-status-dot"></span>
+          <span id="run-status-text">IDLE</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-[11px] text-slate-400" title="WebSocket Connection">
+          <span id="ws-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="ws-label" class="hidden sm:inline">Connecting</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1640px] w-full mx-auto p-5">
+
+    <!-- ==================== TAB 1: REPLAY DESK ==================== -->
+    <section id="tab-desk" class="grid grid-cols-12 gap-5 items-start">
+
+      <!-- Left Control Rail -->
+      <aside class="col-span-12 xl:col-span-3 card p-4 space-y-4 xl:sticky xl:top-20">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Replay Setup</span>
+          <span id="elapsed-label" class="mono text-[11px] text-slate-500">00:00</span>
+        </div>
+
+        <!-- Mode Segmented Control -->
+        <div>
+          <label class="text-[11px] font-medium text-slate-400">Episode Selection</label>
+          <div class="mt-1.5 flex gap-1 bg-[#080c14] p-1 rounded-lg border border-slate-800/90">
+            <button type="button" onclick="setMode('volatile')" id="m-volatile" class="seg-btn active">Volatile</button>
+            <button type="button" onclick="setMode('random')" id="m-random" class="seg-btn">Random</button>
+            <button type="button" onclick="setMode('latest')" id="m-latest" class="seg-btn">Latest</button>
+          </div>
+          <input type="hidden" id="r-mode" value="volatile">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-slate-400">Episodes</label>
+            <input id="r-eps" type="number" min="1" value="4" class="inp mono mt-1">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Days / Ep</label>
+            <input id="r-days" type="number" min="1" value="14" class="inp mono mt-1">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Step Interval (h)</label>
+            <input id="r-step" type="number" min="1" value="8" class="inp mono mt-1">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Max LLM Calls</label>
+            <input id="r-maxllm" type="number" min="0" value="20" class="inp mono mt-1">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-slate-400">Random Seed (for fair model A/B tests)</label>
+          <input id="r-seed" type="number" value="42" class="inp mono mt-1">
+        </div>
+
+        <div class="space-y-2.5 pt-1 border-t border-slate-800/80">
+          <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+            <span>Anonymize Prices &amp; Dates</span>
+            <span class="switch"><input id="r-anon" type="checkbox" checked><span class="slider"></span></span>
+          </label>
+          <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+            <span>Decision-1 Only (No LLM)</span>
+            <span class="switch"><input id="r-d1only" type="checkbox"><span class="slider"></span></span>
+          </label>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button id="btn-start" onclick="startReplay()" class="btn btn-success flex-1">▶ Run Replay</button>
+          <button id="btn-stop" onclick="stopReplay()" disabled class="btn btn-danger px-4">■ Stop</button>
+        </div>
+
+        <!-- Active Routing Summary -->
+        <div onclick="showTab('providers')" class="card-soft p-3 cursor-pointer hover:border-sky-500/40 transition-colors">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+            <span>Active Model Chain</span>
+            <span class="text-sky-400">Edit →</span>
+          </div>
+          <div id="active-chain-pill" class="mono text-[11px] text-slate-200 break-all leading-relaxed">Loading...</div>
+          <div id="active-symbols-pill" class="mt-2 flex flex-wrap gap-1"></div>
+        </div>
+      </aside>
+
+      <!-- Right Live Telemetry -->
+      <div class="col-span-12 xl:col-span-9 space-y-4">
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="card p-4 relative overflow-hidden">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Portfolio Equity</div>
+            <div id="k-eq" class="text-2xl font-bold mono nums mt-1 text-slate-100">$1,000.00</div>
+            <div id="k-eq-sub" class="text-xs text-slate-400 mt-1 nums">Idle</div>
+          </div>
+
+          <div class="card p-4">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Portfolio Heat</span>
+              <span id="k-heat-pct" class="mono text-[11px] text-sky-400">0%</span>
+            </div>
+            <div id="k-heat" class="text-2xl font-bold mono nums mt-1 text-sky-400">$0.0 <span class="text-sm text-slate-500 font-normal">/ $60</span></div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="k-heat-bar" class="h-full bg-sky-400 rounded-full transition-all" style="width: 0%"></div>
+            </div>
+            <div id="k-heat-sub" class="text-[11px] text-slate-400 mt-1">0 / 3 positions open</div>
+          </div>
+
+          <div class="card p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Alpha vs Basket</div>
+            <div id="k-alpha" class="text-2xl font-bold mono nums mt-1 text-slate-200">—</div>
+            <div id="k-bench-sub" class="text-xs text-slate-400 mt-1 nums">B&amp;H: — · Base: —</div>
+          </div>
+
+          <div class="card p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">API Quota</div>
+            <div id="k-api" class="text-2xl font-bold mono nums mt-1 text-fuchsia-400">D1: 0 · LLM: 0</div>
+            <div id="k-api-sub" class="text-xs text-slate-400 mt-1 nums">Skipped (free): 0</div>
+          </div>
+        </div>
+
+        <!-- Equity Chart Card -->
+        <div class="card p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2.5">
+              <span id="ep-title" class="text-sm font-semibold text-slate-100">Ready to run replay</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="ep-prog" class="mono text-xs text-slate-400">0%</span>
+            </div>
+          </div>
+          <div class="w-full h-1 bg-slate-800/90 rounded-full mb-3 overflow-hidden">
+            <div id="ep-prog-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-200" style="width: 0%"></div>
+          </div>
+          <div class="h-60"><canvas id="eqChart"></canvas></div>
+        </div>
+
+        <!-- Multi-Episode Summary Strip (shown automatically once an episode finishes) -->
+        <div id="ep-summary-card" class="card p-4 hidden">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Episode Results</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs nums">
+              <thead class="text-slate-500 border-b border-slate-800">
+                <tr>
+                  <th class="text-left py-1.5">Episode</th>
+                  <th class="text-left">Window</th>
+                  <th class="text-right">B&amp;H</th>
+                  <th class="text-right">Base</th>
+                  <th class="text-right">AI Return</th>
+                  <th class="text-right">Trades</th>
+                  <th class="text-right">WR%</th>
+                  <th class="text-right">PF</th>
+                  <th class="text-right">MaxDD</th>
+                  <th class="text-right">D1 / LLM</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-ep-summary"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Open Positions + Closed Trades -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Open Positions</span>
+              <span id="pos-count-badge" class="mono text-[11px] text-slate-500">0 active</span>
+            </div>
+            <div class="overflow-x-auto flex-1">
+              <table class="w-full text-xs nums">
+                <thead class="text-slate-500 border-b border-slate-800">
+                  <tr>
+                    <th class="text-left py-1.5">Symbol</th>
+                    <th>Side</th>
+                    <th class="text-right">Entry</th>
+                    <th class="text-right">Mark</th>
+                    <th class="text-right">SL</th>
+                    <th class="text-right">PnL $</th>
+                    <th class="text-center">Part</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-pos">
+                  <tr><td colspan="7" class="py-8 text-center text-slate-500">No open positions</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Closed Trades</span>
+              <span class="text-[11px] text-slate-500">Click row for thesis</span>
+            </div>
+            <div class="overflow-y-auto max-h-60 pr-1">
+              <table class="w-full text-xs nums">
+                <thead class="text-slate-500 border-b border-slate-800 sticky top-0 bg-[#101623]">
+                  <tr>
+                    <th class="text-left py-1.5">Closed</th>
+                    <th class="text-left">Sym</th>
+                    <th>Side</th>
+                    <th class="text-right">PnL $</th>
+                    <th class="text-right">Exit</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-trades">
+                  <tr><td colspan="5" class="py-8 text-center text-slate-500">No closed trades yet</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Execution Log -->
+        <div class="card p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Execution &amp; AI Log</span>
+              <div class="flex gap-1 bg-[#080c14] p-0.5 rounded-md border border-slate-800 text-[11px]">
+                <button onclick="setLogFilter('all')" id="lf-all" class="px-2 py-0.5 rounded bg-slate-800 text-sky-400 font-medium">All</button>
+                <button onclick="setLogFilter('trades')" id="lf-trades" class="px-2 py-0.5 rounded text-slate-400 hover:text-slate-200">Trades</button>
+                <button onclick="setLogFilter('warn')" id="lf-warn" class="px-2 py-0.5 rounded text-slate-400 hover:text-slate-200">Warnings</button>
+              </div>
+            </div>
+            <button onclick="clearLog()" class="text-xs text-slate-400 hover:text-slate-200">Clear</button>
+          </div>
+          <div id="log-box" class="mono text-[11.5px] leading-relaxed h-48 overflow-y-auto space-y-0.5 bg-[#070a10] border border-slate-800/80 p-3 rounded-lg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PROVIDERS & MODELS ==================== -->
+    <section id="tab-providers" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-100">Providers &amp; Model Routing</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Add Magpie, custom OpenAI-compatible proxies, Ollama, LM Studio, OpenRouter, Anthropic, or Google AI Studio. Decision-1 stays on AI Studio.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="openAddProviderModal()" class="btn btn-success">+ Add Custom Proxy / Provider</button>
+          <button onclick="saveAllConfig()" class="btn btn-primary">Save All Settings</button>
+        </div>
+      </div>
+
+      <!-- Routing Chain + Decision-1 Gate side-by-side ON TOP for fast switching -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-sky-400">Trader Model Chain</div>
+              <div class="text-[11px] text-slate-400">Calls Primary first; auto-falls back with smart cooldown if rate-limited or down.</div>
+            </div>
+            <button onclick="addModelSlot()" class="btn btn-ghost text-xs py-1.5">+ Add Fallback</button>
+          </div>
+          <div id="chain-list" class="space-y-2"></div>
+          <div class="text-[11px] text-slate-500">Tip: Leave <b>Temp</b> blank for reasoning models (o1/o3/etc.) that reject temperature.</div>
+        </div>
+
+        <div class="lg:col-span-5 card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-fuchsia-400">Decision-1 System-1 Gate</div>
+              <div class="text-[11px] text-slate-400">Pinned to Google AI Studio · 0 output tokens</div>
+            </div>
+            <label class="switch"><input id="d1-enabled" type="checkbox"><span class="slider"></span></label>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="col-span-2"><span class="text-slate-400">Gate Model</span><input id="d1-model" class="inp mono mt-1"></div>
+            <div><span class="text-slate-400">Min ADX (Chop Filter)</span><input id="d1-adx" type="number" step="0.5" class="inp mono mt-1"></div>
+            <div><span class="text-slate-400">Entry Conf Min</span><input id="d1-entry" type="number" step="0.01" class="inp mono mt-1"></div>
+            <div><span class="text-slate-400">Escalate Threshold</span><input id="d1-esc" type="number" step="0.01" class="inp mono mt-1"></div>
+            <div><span class="text-slate-400">Min Delay (sec)</span><input id="d1-delay" type="number" step="0.1" class="inp mono mt-1"></div>
+            <div class="col-span-2"><span class="text-slate-400">Rolling 60s TPM Cap</span><input id="d1-tpm" type="number" class="inp mono mt-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Provider Cards Grid -->
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Configured Providers &amp; Proxies</div>
+        <div id="providers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: RISK & STRATEGY ==================== -->
+    <section id="tab-strategy" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-100">Markets, Risk Guardrails &amp; Prompt</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Python enforces all sizing, heat caps, stops, and cooldowns deterministically.</p>
+        </div>
+        <button onclick="saveAllConfig()" class="btn btn-primary">Save All Settings</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 space-y-4">
+          <!-- Symbol Basket -->
+          <div class="card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-sky-400">Market Basket</span>
+              <span class="text-[11px] text-slate-400">Starting Balance: $<input id="m-bal" type="number" class="inp mono inline-block w-24 py-0.5 ml-1"></span>
+            </div>
+            <div id="symbol-chips" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex gap-2">
+              <input id="sym-add-inp" class="inp mono" placeholder="Add Binance symbol (e.g. BNBUSDT) and press Enter"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();addSymbolFromInput();}">
+              <button onclick="addSymbolFromInput()" class="btn btn-ghost">Add</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-500 items-center">
+              <span>Quick add:</span>
+              <button onclick="quickAddSymbol('BTCUSDT')" class="px-2 py-0.5 rounded bg-slate-800/80 hover:text-white">+ BTCUSDT</button>
+              <button onclick="quickAddSymbol('ETHUSDT')" class="px-2 py-0.5 rounded bg-slate-800/80 hover:text-white">+ ETHUSDT</button>
+              <button onclick="quickAddSymbol('SOLUSDT')" class="px-2 py-0.5 rounded bg-slate-800/80 hover:text-white">+ SOLUSDT</button>
+              <button onclick="quickAddSymbol('PAXGUSDT')" class="px-2 py-0.5 rounded bg-slate-800/80 hover:text-white">+ PAXGUSDT</button>
+              <button onclick="quickAddSymbol('BNBUSDT')" class="px-2 py-0.5 rounded bg-slate-800/80 hover:text-white">+ BNBUSDT</button>
+            </div>
+          </div>
+
+          <!-- Risk Controls -->
+          <div class="card p-4 space-y-3 text-xs">
+            <div class="text-sm font-bold text-sky-400">Position Sizing &amp; Risk Limits</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <div class="flex justify-between text-slate-400"><span>Risk / Trade</span><span id="lbl-risk" class="mono text-sky-400"></span></div>
+                <input id="rk-risk" type="number" step="0.005" oninput="updateRiskPreviews()" class="inp mono mt-1">
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400"><span>High Conv Risk</span><span id="lbl-hi" class="mono text-sky-400"></span></div>
+                <input id="rk-hi" type="number" step="0.005" oninput="updateRiskPreviews()" class="inp mono mt-1">
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-400"><span>Max Heat</span><span id="lbl-heat" class="mono text-amber-400"></span></div>
+                <input id="rk-heat" type="number" step="0.01" oninput="updateRiskPreviews()" class="inp mono mt-1">
+              </div>
+              <div>
+                <span class="text-slate-400">Max Open Positions</span>
+                <input id="rk-pos" type="number" class="inp mono mt-1">
+              </div>
+              <div>
+                <span class="text-slate-400">Min R:R Ratio</span>
+                <input id="rk-rr" type="number" step="0.1" class="inp mono mt-1">
+              </div>
+              <div>
+                <span class="text-slate-400">Min Confidence</span>
+                <input id="rk-conf" type="number" class="inp mono mt-1">
+              </div>
+              <div>
+                <span class="text-slate-400">Partial TP (R)</span>
+                <input id="rk-ptp" type="number" step="0.1" class="inp mono mt-1">
+              </div>
+              <div>
+                <span class="text-slate-400">Trail ATR Mult</span>
+                <input id="rk-trail" type="number" step="0.1" class="inp mono mt-1">
+              </div>
+              <div>
+                <span class="text-slate-400">Loss Cooldown (h)</span>
+                <input id="rk-cd" type="number" class="inp mono mt-1">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Prompt Editor -->
+        <div class="lg:col-span-6 card p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <div class="text-sm font-bold text-sky-400">Senior Trader System Prompt</div>
+              <div class="text-[11px] text-slate-400">Sent to whichever model is active in your Model Chain.</div>
+            </div>
+            <span id="prompt-chars" class="mono text-[11px] text-slate-500">0 chars</span>
+          </div>
+          <textarea id="sys-prompt" rows="18" oninput="updatePromptCount()" class="inp mono text-xs leading-relaxed flex-1"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DATA & HISTORY ==================== -->
+    <section id="tab-data" class="hidden space-y-5">
+      <div class="card p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-sky-400">Local Market Database (data/market.db)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Sync historical Binance 1d / 4h / 5m candles for all symbols in your basket.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5 text-xs text-slate-400">
+              <span>Days:</span>
+              <input id="sync-days" type="number" value="365" class="inp mono w-20">
+            </div>
+            <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+              <input id="sync-news" type="checkbox"> Include GDELT News
+            </label>
+            <button onclick="syncData()" class="btn btn-primary">Sync Markets</button>
+          </div>
+        </div>
+        <div id="data-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div id="data-news-count" class="mono text-xs text-slate-400"></div>
+      </div>
+
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-sky-400">Saved Replay History &amp; Model Comparison</h2>
+            <p class="text-xs text-slate-400">Compare different providers/models on the same seed &amp; episodes.</p>
+          </div>
+          <button onclick="loadRuns()" class="btn btn-ghost text-xs py-1">Refresh</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs nums">
+            <thead class="text-slate-500 border-b border-slate-800">
+              <tr>
+                <th class="text-left py-2">Timestamp</th>
+                <th class="text-left">Model Chain</th>
+                <th class="text-left">Mode</th>
+                <th class="text-right">B&amp;H</th>
+                <th class="text-right">Base</th>
+                <th class="text-right">AI Return</th>
+                <th class="text-right">Alpha</th>
+                <th class="text-right">MaxDD</th>
+                <th class="text-right">Trades</th>
+                <th class="text-right">D1 / LLM</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-runs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD PROVIDER MODAL -->
+  <div id="modal-provider" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="card w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-100">Add Custom Proxy / Provider</h3>
+        <button onclick="closeAddProviderModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-400">Quick Preset</label>
+          <select id="np-preset" onchange="applyProviderPreset()" class="inp mt-1">
+            <option value="proxy">Custom OpenAI-Compatible Proxy (Magpie / LiteLLM / OneAPI)</option>
+            <option value="ollama">Local Ollama</option>
+            <option value="lmstudio">Local LM Studio / vLLM / llama.cpp</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="anthropic">Anthropic (/messages)</option>
+            <option value="google_ai_studio">Google AI Studio</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="text-slate-400">Display Name</label><input id="np-name" placeholder="e.g. Magpie Proxy" class="inp mt-1"></div>
+          <div>
+            <label class="text-slate-400">Auth Header</label>
+            <select id="np-auth" class="inp mt-1">
+              <option value="bearer">Authorization: Bearer</option>
+              <option value="x-api-key">x-api-key</option>
+              <option value="x-goog-api-key">x-goog-api-key</option>
+              <option value="none">No Auth</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-slate-400">Base URL (accepts .../v1 or full .../chat/completions)</label>
+          <input id="np-url" placeholder="https://your-proxy.example.com/v1" class="inp mono mt-1">
+        </div>
+        <div>
+          <label class="text-slate-400">API Key (optional now, stored locally in data/secrets.json)</label>
+          <input id="np-key" type="password" placeholder="sk-..." class="inp mono mt-1">
+        </div>
+        <div>
+          <label class="text-slate-400">Manual / Pinned Models (comma-separated, optional)</label>
+          <input id="np-models" placeholder="e.g. claude-sonnet-4, deepseek-r1, gpt-4.1" class="inp mono mt-1">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAddProviderModal()" class="btn btn-ghost">Cancel</button>
+        <button onclick="confirmAddProvider()" class="btn btn-success">Create Provider</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRADE THESIS INSPECTOR MODAL -->
+  <div id="modal-trade" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="card w-full max-w-lg p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="mt-title" class="font-bold text-sm text-sky-400">Trade Details</h3>
+        <button onclick="document.getElementById('modal-trade').classList.add('hidden')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="mt-meta" class="grid grid-cols-2 gap-2 text-xs mono card-soft p-3"></div>
+      <div>
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Thesis / Reason</div>
+        <div id="mt-thesis" class="text-xs text-slate-200 leading-relaxed card-soft p-3 whitespace-pre-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div id="toast-root" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    let cfg = null;
+    let discoveredModels = {};
+    let chart = null;
+    let logEntries = [];
+    let logFilter = 'all';
+    let tradeRecords = [];
+    let runTimer = null;
+    let runStartedAt = null;
+    let isRunning = false;
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function toast(msg, kind = 'info') {
+      const styles = {
+        ok: 'border-emerald-500/40 bg-emerald-950/90 text-emerald-200',
+        err: 'border-rose-500/40 bg-rose-950/90 text-rose-200',
+        warn: 'border-amber-500/40 bg-amber-950/90 text-amber-200',
+        info: 'border-sky-500/40 bg-slate-900/95 text-sky-200',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-lg border text-xs font-medium shadow-xl transition-opacity ${styles[kind] || styles.info}`;
+      el.textContent = msg;
+      document.getElementById('toast-root').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3200);
+    }
+
+    function showTab(name) {
+      ['desk', 'providers', 'strategy', 'data'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+        document.getElementById('nav-' + t).classList.toggle('active', t === name);
+      });
+      if (name === 'data') { loadDataStatus(); loadRuns(); }
+    }
+
+    function setMode(mode) {
+      document.getElementById('r-mode').value = mode;
+      ['volatile', 'random', 'latest'].forEach(m => {
+        document.getElementById('m-' + m).classList.toggle('active', m === mode);
+      });
+    }
+
+    function setStatusPill(state) {
+      const pill = document.getElementById('run-status-pill');
+      const dot = document.getElementById('run-status-dot');
+      const txt = document.getElementById('run-status-text');
+      if (state === 'running') {
+        pill.className = 'badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
+        txt.textContent = 'RUNNING';
+      } else if (state === 'done') {
+        pill.className = 'badge bg-sky-500/15 text-sky-300 border border-sky-500/35';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400';
+        txt.textContent = 'COMPLETED';
+      } else if (state === 'error') {
+        pill.className = 'badge bg-rose-500/15 text-rose-300 border border-rose-500/35';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        txt.textContent = 'ERROR';
+      } else {
+        pill.className = 'badge bg-slate-800/90 text-slate-300 border border-slate-700/80';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        txt.textContent = 'IDLE';
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      runStartedAt = Date.now();
+      runTimer = setInterval(() => {
+        const s = Math.floor((Date.now() - runStartedAt) / 1000);
+        const mm = String(Math.floor(s / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        document.getElementById('elapsed-label').textContent = `${mm}:${ss}`;
+      }, 500);
+    }
+    function stopTimer() { if (runTimer) { clearInterval(runTimer); runTimer = null; } }
+
+    function initChart() {
+      const ctx = document.getElementById('eqChart').getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 240);
+      grad.addColorStop(0, 'rgba(52, 211, 153, 0.24)');
+      grad.addColorStop(1, 'rgba(52, 211, 153, 0.0)');
+
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [
+            { label: 'AI Portfolio %', data: [], borderColor: '#34d399', backgroundColor: grad, fill: true, borderWidth: 2.2, tension: 0.25, pointRadius: 0, pointHoverRadius: 4 },
+            { label: 'Basket B&H %', data: [], borderColor: '#60a5fa', borderDash: [5, 4], borderWidth: 1.6, tension: 0.25, pointRadius: 0, pointHoverRadius: 3 },
+            { label: 'Rule Baseline %', data: [], borderColor: '#94a3b8', borderDash: [2, 3], borderWidth: 1.4, tension: 0.25, pointRadius: 0, pointHoverRadius: 3 },
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            x: { ticks: { color: '#64748b', maxTicksLimit: 9, font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: 'rgba(148,163,184,0.06)' } },
+            y: {
+              ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 }, callback: v => `${v > 0 ? '+' : ''}${v}%` },
+              grid: { color: ctx => ctx.tick.value === 0 ? 'rgba(148,163,184,0.28)' : 'rgba(148,163,184,0.06)' }
+            }
+          },
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              backgroundColor: 'rgba(11, 15, 25, 0.95)', borderColor: 'rgba(148,163,184,0.2)', borderWidth: 1,
+              titleFont: { family: 'JetBrains Mono', size: 11 }, bodyFont: { family: 'JetBrains Mono', size: 11 },
+              callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y >= 0 ? '+' : ''}${c.parsed.y.toFixed(2)}%` }
+            }
+          }
+        }
+      });
+    }
+
+    function setLogFilter(f) {
+      logFilter = f;
+      ['all', 'trades', 'warn'].forEach(k => {
+        const b = document.getElementById('lf-' + k);
+        b.className = k === f ? 'px-2 py-0.5 rounded bg-slate-800 text-sky-400 font-medium' : 'px-2 py-0.5 rounded text-slate-400 hover:text-slate-200';
+      });
+      renderLogs();
+    }
+
+    function clearLog() { logEntries = []; document.getElementById('log-box').innerHTML = ''; }
+
+    function appendLog(msg, level = 'info') {
+      logEntries.push({ msg, level });
+      if (logEntries.length > 600) logEntries.shift();
+      if (matchesLogFilter(level)) {
+        const box = document.getElementById('log-box');
+        box.appendChild(makeLogEl(msg, level));
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    function matchesLogFilter(level) {
+      if (logFilter === 'all') return true;
+      if (logFilter === 'trades') return ['open', 'win', 'loss'].includes(level);
+      if (logFilter === 'warn') return ['warn', 'loss'].includes(level);
+      return true;
+    }
+
+    function makeLogEl(msg, level) {
+      const colors = { open: 'text-sky-300', win: 'text-emerald-400', loss: 'text-rose-400', warn: 'text-amber-300', dim: 'text-slate-500', info: 'text-slate-300' };
+      const row = document.createElement('div');
+      row.className = colors[level] || colors.info;
+      row.textContent = msg;
+      return row;
+    }
+
+    function renderLogs() {
+      const box = document.getElementById('log-box');
+      box.innerHTML = '';
+      logEntries.filter(e => matchesLogFilter(e.level)).forEach(e => box.appendChild(makeLogEl(e.msg, e.level)));
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function loadConfig() {
+      cfg = await (await fetch('/api/config')).json();
+      renderProviders();
+      renderChain();
+      renderStrategy();
+      renderDeskSummary();
+    }
+
+    function renderDeskSummary() {
+      const chainText = cfg.model_chain.length
+        ? cfg.model_chain.map((s, i) => `${i === 0 ? '★ ' : '↳ '}${s.provider_id}/${s.model || '(unset)'}`).join('\n')
+        : 'No models configured';
+      document.getElementById('active-chain-pill').innerText = chainText;
+      document.getElementById('active-symbols-pill').innerHTML = cfg.market.symbols.map(
+        s => `<span class="px-1.5 py-0.5 rounded bg-slate-800/90 text-[10px] mono text-slate-300">${esc(s)}</span>`
+      ).join('');
+    }
+
+    /* -------- PROVIDERS MODAL -------- */
+    function openAddProviderModal() {
+      document.getElementById('np-preset').value = 'proxy';
+      applyProviderPreset();
+      document.getElementById('np-name').value = '';
+      document.getElementById('np-key').value = '';
+      document.getElementById('np-models').value = '';
+      const m = document.getElementById('modal-provider');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('np-name').focus();
+    }
+    function closeAddProviderModal() {
+      const m = document.getElementById('modal-provider');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function applyProviderPreset() {
+      const p = document.getElementById('np-preset').value;
+      const presets = {
+        proxy: { url: 'https://your-proxy.example.com/v1', auth: 'bearer', name: 'Magpie Proxy' },
+        ollama: { url: 'http://localhost:11434/v1', auth: 'none', name: 'Ollama Local' },
+        lmstudio: { url: 'http://localhost:1234/v1', auth: 'none', name: 'LM Studio Local' },
+        openrouter: { url: 'https://openrouter.ai/api/v1', auth: 'bearer', name: 'OpenRouter' },
+        anthropic: { url: 'https://api.anthropic.com/v1', auth: 'x-api-key', name: 'Anthropic' },
+        google_ai_studio: { url: 'https://generativelanguage.googleapis.com/v1beta', auth: 'x-goog-api-key', name: 'Google AI Studio' },
+      }[p];
+      document.getElementById('np-url').value = presets.url;
+      document.getElementById('np-auth').value = presets.auth;
+      if (!document.getElementById('np-name').value) document.getElementById('np-name').placeholder = presets.name;
+    }
+    async function confirmAddProvider() {
+      const name = document.getElementById('np-name').value.trim();
+      const url = document.getElementById('np-url').value.trim();
+      const preset = document.getElementById('np-preset').value;
+      const kindMap = { proxy: 'openai_compatible', lmstudio: 'openai_compatible', ollama: 'ollama', openrouter: 'openrouter', anthropic: 'anthropic', google_ai_studio: 'google_ai_studio' };
+      if (!name || !url) { toast('Enter both a Display Name and Base URL', 'warn'); return; }
+
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('proxy_' + Date.now());
+      const id = cfg.providers.some(p => p.id === slug) ? `${slug}_${Date.now().toString().slice(-4)}` : slug;
+      const models = document.getElementById('np-models').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      cfg.providers.push({
+        id, name, kind: kindMap[preset] || 'openai_compatible', enabled: true,
+        base_url: url, auth_type: document.getElementById('np-auth').value,
+        extra_headers: {}, custom_models: models, verify_ssl: true, api_key_env: '', has_key: false,
+      });
+      await saveAllConfig(true);
+      const key = document.getElementById('np-key').value.trim();
+      if (key) {
+        await fetch('/api/secrets', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ provider_id: id, api_key: key }) });
+      }
+      closeAddProviderModal();
+      await loadConfig();
+      toast(`Added provider "${name}"`, 'ok');
+    }
+
+    async function deleteProvider(pid) {
+      if (!confirm(`Delete provider "${pid}"?`)) return;
+      const r = await fetch(`/api/providers/${pid}`, { method: 'DELETE' });
+      if (r.ok) { await loadConfig(); toast(`Removed ${pid}`, 'warn'); }
+      else toast((await r.json()).detail, 'err');
+    }
+
+    function renderProviders() {
+      const g = document.getElementById('providers-grid');
+      g.innerHTML = '';
+      const kinds = [
+        ['openai_compatible', 'OpenAI-Compatible (Proxy / vLLM / LM Studio)'],
+        ['openrouter', 'OpenRouter'],
+        ['ollama', 'Ollama (Local)'],
+        ['google_ai_studio', 'Google AI Studio'],
+        ['anthropic', 'Anthropic (/messages)'],
+      ];
+      const auths = [
+        ['bearer', 'Authorization: Bearer'],
+        ['x-api-key', 'x-api-key'],
+        ['x-goog-api-key', 'x-goog-api-key'],
+        ['none', 'No Auth'],
+      ];
+
+      cfg.providers.forEach((p, i) => {
+        const keyBadge = p.has_key
+          ? '<span class="badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">● Key Saved</span>'
+          : (p.auth_type === 'none'
+              ? '<span class="badge bg-slate-800 text-slate-400">Local / No Auth</span>'
+              : '<span class="badge bg-amber-500/15 text-amber-300 border border-amber-500/30">○ No Key</span>');
+        const delBtn = p.id === 'google_ai_studio'
+          ? '<span class="text-[10px] text-fuchsia-400 ml-1">D1 Gate</span>'
+          : `<button onclick="deleteProvider('${esc(p.id)}')" class="text-slate-500 hover:text-rose-400 text-xs ml-2">Delete</button>`;
+
+        const card = document.createElement('div');
+        card.className = 'card p-4 space-y-3 text-xs';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+              <label class="switch"><input type="checkbox" ${p.enabled ? 'checked' : ''} onchange="cfg.providers[${i}].enabled=this.checked"><span class="slider"></span></label>
+              <input class="inp font-semibold text-sm bg-transparent border-transparent hover:border-slate-700 px-1.5 py-0.5" value="${esc(p.name)}" onchange="cfg.providers[${i}].name=this.value">
+            </div>
+            <div class="flex items-center shrink-0">${keyBadge}${delBtn}</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div><span class="text-slate-400">API Style</span>
+              <select class="inp mt-1" onchange="cfg.providers[${i}].kind=this.value">
+                ${kinds.map(([v, lbl]) => `<option value="${v}" ${p.kind===v?'selected':''}>${lbl}</option>`).join('')}
+              </select>
+            </div>
+            <div><span class="text-slate-400">Auth Header</span>
+              <select class="inp mt-1" onchange="cfg.providers[${i}].auth_type=this.value">
+                ${auths.map(([v, lbl]) => `<option value="${v}" ${p.auth_type===v?'selected':''}>${lbl}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div><span class="text-slate-400">Base URL</span>
+            <input class="inp mono mt-1" value="${esc(p.base_url)}" onchange="cfg.providers[${i}].base_url=this.value">
+          </div>
+
+          <div class="flex gap-2 items-end">
+            <div class="flex-1"><span class="text-slate-400">API Key</span>
+              <input id="key-${esc(p.id)}" type="password" placeholder="${p.has_key ? '•••••••• (saved — enter new to replace)' : 'Paste key...'}" class="inp mono mt-1">
+            </div>
+            <button onclick="saveKey('${esc(p.id)}')" class="btn btn-ghost py-1.5">Set Key</button>
+          </div>
+
+          <div><span class="text-slate-400">Manual / Pinned Models (comma-separated)</span>
+            <input class="inp mono mt-1" value="${esc((p.custom_models || []).join(', '))}" placeholder="e.g. claude-sonnet-4, gpt-4.1, deepseek-r1"
+              onchange="cfg.providers[${i}].custom_models=this.value.split(',').map(s=>s.trim()).filter(Boolean);renderChain()">
+          </div>
+
+          <details class="text-slate-400">
+            <summary class="cursor-pointer hover:text-slate-200 select-none">Advanced Headers &amp; SSL</summary>
+            <div class="mt-2 space-y-2 card-soft p-2.5">
+              <div><span>Extra Headers JSON</span>
+                <input class="inp mono mt-1" value='${esc(JSON.stringify(p.extra_headers || {}))}'
+                  onchange="try{cfg.providers[${i}].extra_headers=JSON.parse(this.value||'{}')}catch{toast('Invalid Headers JSON','err')}">
+              </div>
+              <label class="flex items-center gap-2"><input type="checkbox" ${p.verify_ssl !== false ? 'checked' : ''} onchange="cfg.providers[${i}].verify_ssl=this.checked"> Verify SSL Certificate</label>
+            </div>
+          </details>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/70">
+            <input id="tmod-${esc(p.id)}" class="inp mono flex-1 min-w-[140px]" placeholder="Model to ping (optional)">
+            <button onclick="testProv('${esc(p.id)}')" class="btn btn-ghost py-1.5 text-sky-300">Test</button>
+            <button onclick="fetchModels('${esc(p.id)}')" class="btn btn-ghost py-1.5 text-emerald-300">Fetch /models</button>
+          </div>
+          <div id="pstat-${esc(p.id)}" class="mono text-[11px] text-slate-400 min-h-[14px]"></div>
+        `;
+        g.appendChild(card);
+      });
+
+      const d = cfg.decisions;
+      document.getElementById('d1-enabled').checked = d.enabled;
+      document.getElementById('d1-model').value = d.model;
+      document.getElementById('d1-adx').value = d.adx_min;
+      document.getElementById('d1-entry').value = d.entry_conf_min;
+      document.getElementById('d1-esc').value = d.escalate_threshold;
+      document.getElementById('d1-delay').value = d.min_delay_sec;
+      document.getElementById('d1-tpm').value = d.max_tpm;
+    }
+
+    function moveSlot(idx, dir) {
+      const j = idx + dir;
+      if (j < 0 || j >= cfg.model_chain.length) return;
+      [cfg.model_chain[idx], cfg.model_chain[j]] = [cfg.model_chain[j], cfg.model_chain[idx]];
+      renderChain();
+      renderDeskSummary();
+    }
+
+    function renderChain() {
+      const box = document.getElementById('chain-list');
+      box.innerHTML = '';
+      if (!cfg.model_chain.length) {
+        box.innerHTML = '<div class="text-xs text-slate-500 text-center py-4 card-soft">No models in chain. Click + Add Fallback.</div>';
+        return;
+      }
+      cfg.model_chain.forEach((slot, idx) => {
+        const prov = cfg.providers.find(p => p.id === slot.provider_id);
+        const provOpts = cfg.providers.map(p => `<option value="${esc(p.id)}" ${p.id===slot.provider_id?'selected':''}>${esc(p.name)}</option>`).join('');
+        const listId = `dl-${idx}`;
+        const models = [...new Set([...(prov?.custom_models || []), ...(discoveredModels[slot.provider_id] || [])])];
+        const dl = `<datalist id="${listId}">${models.map(m => `<option value="${esc(m)}">`).join('')}</datalist>`;
+        const badge = idx === 0
+          ? '<span class="badge bg-sky-500/20 text-sky-300 border border-sky-500/30">PRI</span>'
+          : `<span class="badge bg-slate-800 text-slate-400">FB${idx}</span>`;
+        const row = document.createElement('div');
+        row.className = 'card-soft p-2.5 flex flex-wrap sm:flex-nowrap items-center gap-2 text-xs';
+        row.innerHTML = `
+          <div class="w-11 shrink-0">${badge}</div>
+          <select class="inp sm:w-40" onchange="cfg.model_chain[${idx}].provider_id=this.value;renderChain();renderDeskSummary()">${provOpts}</select>
+          <input class="inp mono flex-1 min-w-[140px]" list="${listId}" value="${esc(slot.model)}" placeholder="model id..." onchange="cfg.model_chain[${idx}].model=this.value;renderDeskSummary()">
+          ${dl}
+          <input class="inp mono w-14 text-center" type="number" step="0.1" value="${slot.temperature ?? ''}" placeholder="T" title="Temperature (blank=omit)"
+            onchange="cfg.model_chain[${idx}].temperature=this.value===''?null:+this.value">
+          <input class="inp mono w-16 text-center" type="number" value="${slot.timeout_sec}" title="Timeout seconds" onchange="cfg.model_chain[${idx}].timeout_sec=+this.value">
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveSlot(${idx},-1)" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300" title="Move up">↑</button>
+            <button onclick="moveSlot(${idx},1)" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300" title="Move down">↓</button>
+            <button onclick="cfg.model_chain.splice(${idx},1);renderChain();renderDeskSummary()" class="px-1.5 py-1 rounded bg-rose-950/60 hover:bg-rose-900/70 text-rose-300" title="Remove">✕</button>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function addModelSlot() {
+      cfg.model_chain.push({ provider_id: cfg.providers[0].id, model: '', temperature: 0.2, timeout_sec: 60 });
+      renderChain();
+    }
+
+    /* -------- STRATEGY & SYMBOLS -------- */
+    function renderSymbolChips() {
+      document.getElementById('symbol-chips').innerHTML = cfg.market.symbols.map((s, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 mono text-xs">
+          ${esc(s)}
+          <button onclick="cfg.market.symbols.splice(${i},1);renderSymbolChips();renderDeskSummary()" class="hover:text-white">×</button>
+        </span>
+      `).join('');
+    }
+    function quickAddSymbol(sym) {
+      if (!cfg.market.symbols.includes(sym)) { cfg.market.symbols.push(sym); renderSymbolChips(); renderDeskSummary(); }
+    }
+    function addSymbolFromInput() {
+      const el = document.getElementById('sym-add-inp');
+      const sym = el.value.trim().toUpperCase();
+      if (sym) { quickAddSymbol(sym); el.value = ''; }
+    }
+
+    function updateRiskPreviews() {
+      const f = id => ((+document.getElementById(id).value || 0) * 100).toFixed(1) + '%';
+      document.getElementById('lbl-risk').textContent = f('rk-risk');
+      document.getElementById('lbl-hi').textContent = f('rk-hi');
+      document.getElementById('lbl-heat').textContent = f('rk-heat');
+    }
+    function updatePromptCount() {
+      const n = document.getElementById('sys-prompt').value.length;
+      document.getElementById('prompt-chars').textContent = `${n} chars (~${Math.round(n/4)} tok)`;
+    }
+
+    function renderStrategy() {
+      renderSymbolChips();
+      document.getElementById('m-bal').value = cfg.market.starting_balance;
+      const r = cfg.risk;
+      document.getElementById('rk-risk').value = r.risk_per_trade_pct;
+      document.getElementById('rk-hi').value = r.high_conv_risk_pct;
+      document.getElementById('rk-heat').value = r.max_portfolio_risk_pct;
+      document.getElementById('rk-pos').value = r.max_open_positions;
+      document.getElementById('rk-rr').value = r.min_rr;
+      document.getElementById('rk-conf').value = r.min_confidence;
+      document.getElementById('rk-ptp').value = r.partial_tp_r;
+      document.getElementById('rk-trail').value = r.trail_atr_mult;
+      document.getElementById('rk-cd').value = r.cooldown_hours_after_loss;
+      document.getElementById('sys-prompt').value = cfg.system_prompt;
+      updateRiskPreviews();
+      updatePromptCount();
+    }
+
+    async function saveKey(pid) {
+      await saveAllConfig(true);
+      const inp = document.getElementById('key-' + pid);
+      await fetch('/api/secrets', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ provider_id: pid, api_key: inp.value }) });
+      inp.value = '';
+      await loadConfig();
+      toast(`API key updated for ${pid}`, 'ok');
+    }
+
+    async function testProv(pid) {
+      await saveAllConfig(true);
+      const st = document.getElementById('pstat-' + pid);
+      const testModel = document.getElementById('tmod-' + pid).value.trim();
+      st.className = 'mono text-[11px] text-amber-300';
+      st.textContent = testModel ? `Pinging ${testModel}...` : 'Testing endpoint...';
+      const r = await fetch(`/api/providers/${pid}/test`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ test_model: testModel }),
+      });
+      const d = await r.json();
+      if (r.ok) {
+        if (d.models) { discoveredModels[pid] = d.models; renderChain(); }
+        st.className = 'mono text-[11px] text-emerald-400';
+        st.textContent = d.mode.startsWith('chat_ping')
+          ? `✓ OK (${d.latency_ms}ms) → "${d.reply}"`
+          : `✓ OK (${d.latency_ms}ms · ${d.model_count} models)`;
+        toast(`${pid} connected (${d.latency_ms}ms)`, 'ok');
+      } else {
+        st.className = 'mono text-[11px] text-rose-400';
+        st.textContent = `✕ ${d.detail}`;
+        toast(`${pid} test failed`, 'err');
+      }
+    }
+
+    async function fetchModels(pid) {
+      await saveAllConfig(true);
+      const st = document.getElementById('pstat-' + pid);
+      st.className = 'mono text-[11px] text-amber-300';
+      st.textContent = 'Fetching /models...';
+      const r = await fetch(`/api/providers/${pid}/models`);
+      const d = await r.json();
+      if (r.ok) {
+        discoveredModels[pid] = d.models;
+        st.className = 'mono text-[11px] text-emerald-400';
+        st.textContent = `✓ Loaded ${d.models.length} models into chain dropdowns`;
+        renderChain();
+        toast(`Loaded ${d.models.length} models from ${pid}`, 'ok');
+      } else {
+        st.className = 'mono text-[11px] text-amber-400';
+        st.textContent = `No /models endpoint — enter models in Manual Models above`;
+      }
+    }
+
+    async function saveAllConfig(silent = false) {
+      cfg.decisions.enabled = document.getElementById('d1-enabled').checked;
+      cfg.decisions.model = document.getElementById('d1-model').value.trim();
+      cfg.decisions.adx_min = +document.getElementById('d1-adx').value;
+      cfg.decisions.entry_conf_min = +document.getElementById('d1-entry').value;
+      cfg.decisions.escalate_threshold = +document.getElementById('d1-esc').value;
+      cfg.decisions.min_delay_sec = +document.getElementById('d1-delay').value;
+      cfg.decisions.max_tpm = +document.getElementById('d1-tpm').value;
+
+      cfg.market.starting_balance = +document.getElementById('m-bal').value;
+      cfg.risk.risk_per_trade_pct = +document.getElementById('rk-risk').value;
+      cfg.risk.high_conv_risk_pct = +document.getElementById('rk-hi').value;
+      cfg.risk.max_portfolio_risk_pct = +document.getElementById('rk-heat').value;
+      cfg.risk.max_open_positions = +document.getElementById('rk-pos').value;
+      cfg.risk.min_rr = +document.getElementById('rk-rr').value;
+      cfg.risk.min_confidence = +document.getElementById('rk-conf').value;
+      cfg.risk.partial_tp_r = +document.getElementById('rk-ptp').value;
+      cfg.risk.trail_atr_mult = +document.getElementById('rk-trail').value;
+      cfg.risk.cooldown_hours_after_loss = +document.getElementById('rk-cd').value;
+      cfg.system_prompt = document.getElementById('sys-prompt').value;
+
+      const r = await fetch('/api/config', { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(cfg) });
+      if (r.ok) {
+        if (!silent) { await loadConfig(); toast('Settings saved', 'ok'); }
+      } else {
+        toast('Failed to save settings', 'err');
+      }
+    }
+
+    /* -------- REPLAY EXECUTION -------- */
+    async function startReplay() {
+      tradeRecords = [];
+      document.getElementById('tbl-pos').innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">No open positions</td></tr>';
+      document.getElementById('tbl-trades').innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-500">Waiting for trades...</td></tr>';
+      document.getElementById('tbl-ep-summary').innerHTML = '';
+      document.getElementById('ep-summary-card').classList.add('hidden');
+      document.getElementById('ep-prog-bar').style.width = '0%';
+
+      const payload = {
+        mode: document.getElementById('r-mode').value,
+        episodes: +document.getElementById('r-eps').value,
+        days: +document.getElementById('r-days').value,
+        step_hours: +document.getElementById('r-step').value,
+        max_llm_calls: +document.getElementById('r-maxllm').value,
+        seed: +document.getElementById('r-seed').value,
+        anonymize: document.getElementById('r-anon').checked,
+        decisions_only: document.getElementById('r-d1only').checked,
+      };
+      const r = await fetch('/api/replay/start', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      if (!r.ok) {
+        const err = (await r.json()).detail;
+        appendLog('Start failed: ' + err, 'loss');
+        toast(err, 'err');
+      } else {
+        startTimer();
+      }
+    }
+
+    async function stopReplay() {
+      await fetch('/api/replay/stop', { method: 'POST' });
+      toast('Stopping replay...', 'warn');
+    }
+
+    function openTradeModal(idx) {
+      const item = tradeRecords[idx];
+      if (!item) return;
+      const t = item.trade;
+      document.getElementById('mt-title').textContent = `${t.symbol} ${t.side} · ${t.exit_reason}`;
+      const pnlCol = t.pnl_usd >= 0 ? 'text-emerald-400' : 'text-rose-400';
+      document.getElementById('mt-meta').innerHTML = `
+        <div><span class="text-slate-500">Entry:</span> ${t.entry_price.toFixed(2)}</div>
+        <div><span class="text-slate-500">Exit:</span> ${t.exit_price.toFixed(2)}</div>
+        <div><span class="text-slate-500">Closed:</span> ${esc(item.dt)}</div>
+        <div class="${pnlCol} font-bold"><span class="text-slate-500 font-normal">PnL:</span> ${t.pnl_usd >= 0 ? '+' : ''}$${t.pnl_usd.toFixed(2)}</div>
+      `;
+      document.getElementById('mt-thesis').textContent = t.thesis || '(No thesis recorded)';
+      const m = document.getElementById('modal-trade');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    /* -------- DATA & RUN HISTORY -------- */
+    async function loadDataStatus() {
+      const d = await (await fetch('/api/data/status')).json();
+      const wrap = document.getElementById('data-cards');
+      const entries = Object.entries(d.symbols || {});
+      wrap.innerHTML = entries.length ? entries.map(([sym, ivs]) => `
+        <div class="card-soft p-3 space-y-1.5">
+          <div class="font-bold mono text-sm text-slate-100">${esc(sym)}</div>
+          ${Object.entries(ivs).map(([iv, info]) => `
+            <div class="flex justify-between text-[11px] mono">
+              <span class="text-sky-400">${esc(iv)}</span>
+              <span class="text-slate-400">${info.start} → ${info.end} <span class="text-slate-500">(${info.count.toLocaleString()})</span></span>
+            </div>`).join('')}
+        </div>
+      `).join('') : '<div class="text-xs text-slate-500">No candles cached yet. Click Sync Markets.</div>';
+      document.getElementById('data-news-count').textContent = `Cached news headlines: ${(d.news_count || 0).toLocaleString()}`;
+    }
+
+    async function syncData() {
+      const r = await fetch('/api/data/sync', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ days: +document.getElementById('sync-days').value, with_news: document.getElementById('sync-news').checked }),
+      });
+      if (r.ok) toast('Market sync started in background', 'info');
+      else toast((await r.json()).detail, 'warn');
+    }
+
+    async function loadRuns() {
+      const d = await (await fetch('/api/runs')).json();
+      const tb = document.getElementById('tbl-runs');
+      if (!d.runs.length) {
+        tb.innerHTML = '<tr><td colspan="10" class="py-8 text-center text-slate-500">No saved runs yet.</td></tr>';
+        return;
+      }
+      tb.innerHTML = d.runs.map(r => {
+        const alpha = (r.avg_ai - r.avg_bh).toFixed(2);
+        return `
+          <tr class="border-b border-slate-800/60 hover:bg-slate-800/25">
+            <td class="py-2 text-slate-400 mono">${esc(r.timestamp)}</td>
+            <td class="mono text-sky-300 max-w-[260px] truncate" title="${esc(r.models)}">${esc(r.models)}</td>
+            <td class="text-slate-300">${esc(r.mode)}</td>
+            <td class="text-right mono">${r.avg_bh>=0?'+':''}${r.avg_bh}%</td>
+            <td class="text-right mono text-slate-400">${r.avg_base>=0?'+':''}${r.avg_base}%</td>
+            <td class="text-right mono font-bold ${r.avg_ai>=0?'text-emerald-400':'text-rose-400'}">${r.avg_ai>=0?'+':''}${r.avg_ai}%</td>
+            <td class="text-right mono ${+alpha>=0?'text-emerald-300':'text-rose-300'}">${+alpha>=0?'+':''}${alpha}%</td>
+            <td class="text-right mono text-amber-300">${r.avg_dd}%</td>
+            <td class="text-right mono">${r.trades}</td>
+            <td class="text-right mono text-slate-400">${r.d1_calls} / ${r.llm_calls}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    /* -------- WEBSOCKET STREAM -------- */
+    function connectWS() {
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      const ws = new WebSocket(`${proto}://${location.host}/ws`);
+      ws.onopen = () => {
+        document.getElementById('ws-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+        document.getElementById('ws-label').textContent = 'Live';
+      };
+      ws.onclose = () => {
+        document.getElementById('ws-dot').className = 'w-2 h-2 rounded-full bg-rose-500';
+        document.getElementById('ws-label').textContent = 'Offline';
+        setTimeout(connectWS, 1500);
+      };
+      ws.onmessage = (e) => {
+        const ev = JSON.parse(e.data);
+        if (ev.type === 'status') {
+          isRunning = ev.running;
+          document.getElementById('btn-start').disabled = ev.running;
+          document.getElementById('btn-stop').disabled = !ev.running;
+          if (ev.running) setStatusPill('running');
+          else stopTimer();
+        } else if (ev.type === 'episode_start') {
+          document.getElementById('ep-title').textContent = `Ep ${ev.ep_index}/${ev.ep_total} [${ev.label}] · ${ev.start_dt} → ${ev.end_dt}`;
+          document.getElementById('ep-prog').textContent = '0%';
+          document.getElementById('ep-prog-bar').style.width = '0%';
+          chart.data.labels = []; chart.data.datasets.forEach(ds => ds.data = []); chart.update();
+          appendLog(`=== EPISODE ${ev.ep_index}/${ev.ep_total} [${ev.label}] ${ev.start_dt} → ${ev.end_dt} ===`, 'open');
+        } else if (ev.type === 'tick') {
+          const pct = Math.min(100, Math.round(ev.step / ev.total_steps * 100));
+          document.getElementById('ep-prog').textContent = `${pct}% · ${ev.dt}`;
+          document.getElementById('ep-prog-bar').style.width = `${pct}%`;
+
+          document.getElementById('k-eq').textContent = `$${ev.equity.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+          document.getElementById('k-eq').className = `text-2xl font-bold mono nums mt-1 ${ev.ai_pct>=0?'text-emerald-400':'text-rose-400'}`;
+          document.getElementById('k-eq-sub').textContent = `${ev.ai_pct>=0?'+':''}${ev.ai_pct.toFixed(2)}% · ${ev.dt}`;
+
+          const hPct = ev.max_heat_usd > 0 ? Math.min(100, Math.round(ev.heat_usd / ev.max_heat_usd * 100)) : 0;
+          document.getElementById('k-heat').innerHTML = `$${ev.heat_usd.toFixed(1)} <span class="text-sm text-slate-500 font-normal">/ $${ev.max_heat_usd.toFixed(0)}</span>`;
+          document.getElementById('k-heat-pct').textContent = `${hPct}%`;
+          document.getElementById('k-heat-bar').style.width = `${hPct}%`;
+          document.getElementById('k-heat-bar').className = `h-full rounded-full transition-all ${hPct > 80 ? 'bg-amber-400' : 'bg-sky-400'}`;
+          document.getElementById('k-heat-sub').textContent = `${ev.positions.length} / ${ev.max_positions} positions open`;
+
+          const alpha = ev.ai_pct - ev.bh_pct;
+          document.getElementById('k-alpha').textContent = `${alpha>=0?'+':''}${alpha.toFixed(2)}%`;
+          document.getElementById('k-alpha').className = `text-2xl font-bold mono nums mt-1 ${alpha>=0?'text-emerald-400':'text-rose-400'}`;
+          document.getElementById('k-bench-sub').textContent = `B&H: ${ev.bh_pct>=0?'+':''}${ev.bh_pct.toFixed(2)}% · Base: ${ev.base_pct>=0?'+':''}${ev.base_pct.toFixed(2)}%`;
+
+          document.getElementById('k-api').textContent = `D1: ${ev.d1_calls} · LLM: ${ev.llm_calls}/${ev.max_llm}`;
+          document.getElementById('k-api-sub').textContent = `Skipped (free): ${ev.skipped_calls}`;
+
+          chart.data.labels.push(ev.dt.slice(5));
+          chart.data.datasets[0].data.push(ev.ai_pct);
+          chart.data.datasets[1].data.push(ev.bh_pct);
+          chart.data.datasets[2].data.push(ev.base_pct);
+          chart.update();
+
+          document.getElementById('pos-count-badge').textContent = `${ev.positions.length} active`;
+          document.getElementById('tbl-pos').innerHTML = ev.positions.length ? ev.positions.map(p => `
+            <tr class="border-b border-slate-800/60">
+              <td class="py-1.5 font-semibold mono">${esc(p.symbol)}</td>
+              <td class="text-center"><span class="badge ${p.side==='LONG'?'bg-emerald-500/15 text-emerald-300':'bg-rose-500/15 text-rose-300'}">${p.side}</span></td>
+              <td class="text-right mono">${p.entry.toFixed(2)}</td>
+              <td class="text-right mono">${p.mark.toFixed(2)}</td>
+              <td class="text-right mono text-slate-400">${p.sl.toFixed(2)}</td>
+              <td class="text-right mono font-semibold ${p.pnl_usd>=0?'text-emerald-400':'text-rose-400'}">${p.pnl_usd>=0?'+':''}${p.pnl_usd.toFixed(2)}</td>
+              <td class="text-center">${p.partial ? '<span class="text-emerald-400 font-bold">✓</span>' : '<span class="text-slate-600">—</span>'}</td>
+            </tr>`).join('') : '<tr><td colspan="7" class="py-8 text-center text-slate-500">No open positions</td></tr>';
+
+        } else if (ev.type === 'trade_close') {
+          const idx = tradeRecords.push({ trade: ev.trade, dt: ev.dt }) - 1;
+          const t = ev.trade;
+          const tb = document.getElementById('tbl-trades');
+          if (idx === 0) tb.innerHTML = '';
+          const reasonColor = t.exit_reason === 'TAKE_PROFIT' ? 'text-emerald-400' : (t.exit_reason === 'STOP_LOSS' ? 'text-rose-400' : 'text-sky-300');
+          tb.insertAdjacentHTML('afterbegin', `
+            <tr onclick="openTradeModal(${idx})" class="border-b border-slate-800/60 hover:bg-slate-800/40 cursor-pointer">
+              <td class="py-1.5 mono text-slate-400">${esc(ev.dt)}</td>
+              <td class="mono font-medium">${esc(t.symbol)}</td>
+              <td class="text-center"><span class="badge ${t.side==='LONG'?'bg-emerald-500/15 text-emerald-300':'bg-rose-500/15 text-rose-300'}">${t.side}</span></td>
+              <td class="text-right mono font-semibold ${t.pnl_usd>=0?'text-emerald-400':'text-rose-400'}">${t.pnl_usd>=0?'+':''}${t.pnl_usd.toFixed(2)}</td>
+              <td class="text-right mono text-[11px] ${reasonColor}">${esc(t.exit_reason)}</td>
+            </tr>`);
+
+        } else if (ev.type === 'episode_end') {
+          const s = ev.summary;
+          document.getElementById('tbl-pos').innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">Episode closed — 0 open positions</td></tr>';
+          document.getElementById('pos-count-badge').textContent = '0 active';
+          document.getElementById('k-heat').innerHTML = '$0.0 <span class="text-sm text-slate-500 font-normal">/ —</span>';
+          document.getElementById('k-heat-pct').textContent = '0%';
+          document.getElementById('k-heat-bar').style.width = '0%';
+          document.getElementById('k-heat-sub').textContent = '0 open (episode closed)';
+
+          const startBal = cfg?.market?.starting_balance || 1000;
+          const finalEq = startBal * (1 + s.ai / 100);
+          document.getElementById('k-eq').textContent = `$${finalEq.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+          document.getElementById('k-eq').className = `text-2xl font-bold mono nums mt-1 ${s.ai>=0?'text-emerald-400':'text-rose-400'}`;
+          document.getElementById('k-eq-sub').textContent = `${s.ai>=0?'+':''}${s.ai.toFixed(2)}% · Realized`;
+
+          const alpha = s.ai - s.bh;
+          document.getElementById('k-alpha').textContent = `${alpha>=0?'+':''}${alpha.toFixed(2)}%`;
+          document.getElementById('k-alpha').className = `text-2xl font-bold mono nums mt-1 ${alpha>=0?'text-emerald-400':'text-rose-400'}`;
+          document.getElementById('k-bench-sub').textContent = `B&H: ${s.bh>=0?'+':''}${s.bh.toFixed(2)}% · Base: ${s.base>=0?'+':''}${s.base.toFixed(2)}%`;
+          document.getElementById('ep-prog').textContent = '100% · DONE';
+          document.getElementById('ep-prog-bar').style.width = '100%';
+
+          document.getElementById('ep-summary-card').classList.remove('hidden');
+          document.getElementById('tbl-ep-summary').insertAdjacentHTML('beforeend', `
+            <tr class="border-b border-slate-800/60">
+              <td class="py-1.5 font-medium text-sky-300">${esc(s.label)}</td>
+              <td class="mono text-slate-400">${esc(s.dates)}</td>
+              <td class="text-right mono">${s.bh>=0?'+':''}${s.bh}%</td>
+              <td class="text-right mono text-slate-400">${s.base>=0?'+':''}${s.base}%</td>
+              <td class="text-right mono font-bold ${s.ai>=0?'text-emerald-400':'text-rose-400'}">${s.ai>=0?'+':''}${s.ai}%</td>
+              <td class="text-right mono">${s.trades}</td>
+              <td class="text-right mono">${s.wr}%</td>
+              <td class="text-right mono">${s.pf}</td>
+              <td class="text-right mono text-amber-300">${s.dd}%</td>
+              <td class="text-right mono text-slate-400">${s.d1} / ${s.llm}</td>
+            </tr>`);
+
+        } else if (ev.type === 'run_complete') {
+          const a = ev.aggregate;
+          stopTimer();
+          setStatusPill('done');
+          document.getElementById('ep-title').textContent = `✓ COMPLETED · Avg AI ${a.avg_ai>=0?'+':''}${a.avg_ai}% (B&H ${a.avg_bh}%, Base ${a.avg_base}%)`;
+          appendLog(`COMPLETE | AI: ${a.avg_ai>=0?'+':''}${a.avg_ai}% | B&H: ${a.avg_bh}% | Base: ${a.avg_base}% | Trades: ${a.trades}`, 'win');
+          toast(`Replay finished: AI ${a.avg_ai>=0?'+':''}${a.avg_ai}%`, a.avg_ai >= 0 ? 'ok' : 'warn');
+          loadRuns();
+        } else if (ev.type === 'run_error') {
+          stopTimer();
+          setStatusPill('error');
+          toast(`Replay error: ${ev.error}`, 'err');
+        } else if (ev.type === 'log') {
+          appendLog(ev.msg, ev.level);
+        } else if (ev.type === 'sync_done') {
+          appendLog('Market sync finished.', 'win');
+          toast('Market data synced', 'ok');
+          loadDataStatus();
+        }
+      };
+    }
+
+    initChart();
+    loadConfig();
+    connectWS();
+  </script>
+</body>
+</html>

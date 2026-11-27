@@ -1,0 +1,41 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & environment variables (NEVER commit)
+.env
+.env.*
+data/secrets.json
+
+# Huge / temporary local databases & SQLite sidecars
+data/market.db
+data/market.db-*
+data/d1_cache.sqlite
+data/d1_cache.sqlite-*
+data/port_*.db
+data/port_*.db-*
+data/replay_*.db
+data/replay_*.db-*
+data/live_ledger.db
+data/live_ledger.db-*
+data/live_portfolio.db-journal
+data/live_portfolio.db-wal
+data/live_portfolio.db-shm
+data/runs.json
+
+# Local patch backups & one-off setup scripts
+.patch_backups/
+apply_patches.py
+apply_calibration.py
+apply_trend_phase.py
+setup_github_actions.py
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
