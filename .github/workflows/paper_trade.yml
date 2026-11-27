@@ -56,3 +56,5 @@ jobs:
             git commit -m "tick: $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push
           fi
+
+# trigger index
