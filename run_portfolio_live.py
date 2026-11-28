@@ -350,8 +350,10 @@ async def run_decision_cycle(
         ema20_s, ema50_s = float(h4["ema20"]), float(h4["ema50"])
         d1_vs_ema50 = float(d1_ctx["dist_from_ema50_pct"])
         dist_ema20_atr = abs(float(h4.get("dist_from_ema20_atr", 0.0)))
-        can_long = (not (px_s < ema20_s and px_s < ema50_s)) and (d1_vs_ema50 >= -1.0)
-        can_short = (not (px_s > ema20_s and px_s > ema50_s)) and (d1_vs_ema50 <= 1.0)
+        near_1d_sup = bool(d1_ctx.get("major_supports")) and float(d1_ctx["major_supports"][0]["dist_atr"]) <= 1.0
+        near_1d_res = bool(d1_ctx.get("major_resistances")) and float(d1_ctx["major_resistances"][0]["dist_atr"]) <= 1.0
+        can_long = ((not (px_s < ema20_s and px_s < ema50_s)) and (d1_vs_ema50 >= -3.5)) or near_1d_sup
+        can_short = ((not (px_s > ema20_s and px_s > ema50_s)) and (d1_vs_ema50 <= 3.5)) or near_1d_res
         open_pos = open_positions.get(sym)
 
         if not open_pos and (

@@ -9,7 +9,7 @@ on:
       force:
         description: "Force decision scan even if this 4H bucket already ran"
         type: boolean
-        default: true
+        default: false
       test_alert:
         description: "Send a test Telegram alert"
         type: boolean
