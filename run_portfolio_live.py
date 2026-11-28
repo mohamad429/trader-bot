@@ -251,6 +251,7 @@ async def run_decision_cycle(
     max_daily_llm: int,
     flat_risk: bool,
     webhook_url: str,
+    exec_interval: str = "4h",
 ):
     # Hot-reload app_config.json every cycle so UI model/risk edits apply live!
     app_cfg = load_config()
@@ -271,6 +272,8 @@ async def run_decision_cycle(
         try:
             await refresh_closed_klines(client, mconn, sym, "1d", 5, now_ms)
             await refresh_closed_klines(client, mconn, sym, "4h", 12, now_ms)
+            if exec_interval != "4h":
+                await refresh_closed_klines(client, mconn, sym, exec_interval, 24, now_ms)
         except Exception as e:
             print(f"  [kline warn] {sym}: {e}", flush=True)
 
@@ -291,6 +294,7 @@ async def run_decision_cycle(
                 broker.get_equity(prices),
                 anonymize=False,
                 price_scale=1.0,
+                exec_interval=exec_interval,
             )
             pkgs[sym] = pkg
             last_atrs[sym] = pkg["raw_atr"]
@@ -444,6 +448,8 @@ async def run_decision_cycle(
 
     # 3. Escalate best candidates to Senior LLM (in live mode, quota is tiny so vet all passing setups up to daily cap)
     candidates.sort(key=lambda x: x[0], reverse=True)
+    llm_new_this_cycle = 0
+    max_new_per_cycle = 2 if exec_interval == "1h" else 4
     for _, sym, pkg, g, adx in candidates:
         sc = dict(g["scorecard"])
         if btc_context and sym != "BTCUSDT":
@@ -454,6 +460,8 @@ async def run_decision_cycle(
 
         live_px = prices.get(sym, pkg["raw_price"])
         raw_atr = pkg["raw_atr"]
+        if (not decisions_only) and (team is not None) and (llm_new_this_cycle >= max_new_per_cycle):
+            break
         use_llm = (not decisions_only) and (team is not None) and (llm_today < max_daily_llm)
 
         if use_llm:
@@ -463,6 +471,7 @@ async def run_decision_cycle(
                 use_llm = False
             else:
                 llm_today += 1
+                llm_new_this_cycle += 1
                 set_state(broker, "llm_calls_today", str(llm_today))
                 meta = getattr(team, "last_meta", {}) or {}
                 m_tag = meta.get("model", "LLM")[:18]
@@ -752,14 +761,18 @@ async def run_ci_tick(args):
         last_atrs: dict[str, float] = {}
 
         # Fast cloud bootstrap (~2s total): fetch 260 1d + 220 4h + 150 5m finalized closed bars
+        exec_iv = "1h" if args.interval_hours == 1 else "4h"
         for sym in symbols:
             await refresh_closed_klines(client, mconn, sym, "1d", 260, now_ms)
             await refresh_closed_klines(client, mconn, sym, "4h", 220, now_ms)
+            if exec_iv != "4h":
+                await refresh_closed_klines(client, mconn, sym, exec_iv, 220, now_ms)
             await refresh_closed_klines(client, mconn, sym, "5m", 150, now_ms)
             try:
                 pkg = build_trader_dossier(
                     mconn, sym, now_ms, broker.get_open_position(sym),
                     broker.get_recent_trades(5, symbol=sym), broker.get_equity(prices),
+                    exec_interval=exec_iv,
                 )
                 last_atrs[sym] = pkg["raw_atr"]
             except ValueError:
@@ -811,6 +824,7 @@ async def run_ci_tick(args):
                 max_daily_llm=args.max_daily_llm,
                 flat_risk=args.flat_risk,
                 webhook_url=webhook_url,
+                exec_interval=exec_iv,
             )
             set_state(broker, "last_eval_bucket", str(cur_bucket))
             summary_title = f"TraderBot {args.interval_hours}H Scan ({fmt_ts(now_ms)})"
@@ -832,7 +846,7 @@ async def run_ci_tick(args):
             summary_body = "\n".join([
                 f"Eq: ${eq_now:,.2f} ({ret_now:+.2f}%) | Open: {len(open_pos_now)}/{app_cfg.risk.max_open_positions} | Heat: ${broker.current_open_risk_usd():.1f}",
                 *(pos_lines if pos_lines else ["• No open positions."]),
-                f"Next 4H AI scan after {fmt_ts(next_ms)}.",
+                f"Next {args.interval_hours}H AI scan after {fmt_ts(next_ms)}.",
             ])
 
         write_status_markdown(broker, prices, app_cfg.market.starting_balance)

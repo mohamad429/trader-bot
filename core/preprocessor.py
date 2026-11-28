@@ -171,10 +171,12 @@ def build_trader_dossier(
     equity: float,
     anonymize: bool = False,
     price_scale: float = 1.0,
+    exec_interval: str = "4h",
 ) -> dict:
     """Builds a zero-leakage, relative-time TA + News package for the ADK agents."""
     df_1d = _add_indicators(load_closed_candles(conn, symbol, "1d", sim_now_ms, 220))
-    df_4h = _add_indicators(load_closed_candles(conn, symbol, "4h", sim_now_ms, 180))
+    df_htf4 = _add_indicators(load_closed_candles(conn, symbol, "4h", sim_now_ms, 180))
+    df_4h = _add_indicators(load_closed_candles(conn, symbol, exec_interval, sim_now_ms, 180)) if exec_interval != "4h" else df_htf4
     if len(df_1d) < 50 or len(df_4h) < 50:
         raise ValueError("Not enough historical candles before sim_now_ms.")
 
@@ -306,8 +308,16 @@ def build_trader_dossier(
     else:
         trend_phase = "MIXED_OR_TRANSITION"
 
+    htf4_last = df_htf4.iloc[-1] if len(df_htf4) else last_4h
     ta_dossier = {
         "asset": "ASSET_A" if anonymize else symbol,
+        "exec_timeframe": exec_interval,
+        "htf_4h_context": {
+            "regime": trend_label(htf4_last),
+            "ema20_above_ema50": bool(htf4_last["ema20"] > htf4_last["ema50"]),
+            "adx14": round(float(htf4_last["adx14"]), 1),
+            "rsi14": round(float(htf4_last["rsi14"]), 1),
+        },
         "current_price": round(price, 2),
         "atr_4h": round(atr, 2),
         "atr_4h_pct": round(raw_atr / raw_price * 100, 2),
