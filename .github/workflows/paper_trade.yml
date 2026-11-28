@@ -10,6 +10,10 @@ on:
         description: "Force decision scan even if this 4H bucket already ran"
         type: boolean
         default: true
+      test_alert:
+        description: "Send a test Telegram alert"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -44,6 +48,9 @@ jobs:
           EXTRA=""
           if [ "${{ inputs.force }}" = "true" ]; then
             EXTRA="--force"
+          fi
+          if [ "${{ inputs.test_alert }}" = "true" ]; then
+            uv run python run_portfolio_live.py --test-alert
           fi
           uv run python run_portfolio_live.py --ci-tick --max-daily-llm 18 $EXTRA
 

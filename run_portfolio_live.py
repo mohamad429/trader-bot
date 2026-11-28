@@ -65,10 +65,14 @@ async def send_alert(webhook_url: str, title: str, body: str):
         tg_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
         if tg_token and tg_chat:
             try:
-                await client.post(
+                resp = await client.post(
                     f"https://api.telegram.org/bot{tg_token}/sendMessage",
                     json={"chat_id": tg_chat, "text": f"{title}\n{body}"},
                 )
+                if resp.status_code != 200:
+                    print(f"  [telegram error] {resp.status_code}: {resp.text}", flush=True)
+                else:
+                    print("  [telegram ok] Alert sent!", flush=True)
             except Exception as e:
                 print(f"  [telegram warn] {e}", flush=True)
 
@@ -744,9 +748,12 @@ def main():
     p.add_argument("--webhook-url", default="", help="Optional Discord or Slack webhook URL for trade alerts")
     p.add_argument("--ci-tick", action="store_true", help="Stateless one-shot mode for GitHub Actions cron")
     p.add_argument("--force", action="store_true", help="Force 4H decision pass even if same bucket (with --ci-tick)")
+    p.add_argument("--test-alert", action="store_true", help="Send a test Telegram/webhook ping and exit")
     args = p.parse_args()
 
-    if args.status:
+    if args.test_alert:
+        asyncio.run(send_alert(args.webhook_url or os.environ.get("TRADER_WEBHOOK_URL", "").strip(), "TraderBot Test", "Telegram connection from GitHub Actions is working!"))
+    elif args.status:
         asyncio.run(print_status())
     elif args.ci_tick:
         asyncio.run(run_ci_tick(args))
