@@ -206,6 +206,34 @@ async def print_status():
     broker.close()
 
 
+
+async def fetch_futures_context(client: httpx.AsyncClient, symbol: str) -> dict:
+    """Fetches public Binance Perp funding rate & open interest (best-effort, 0 API key)."""
+    out: dict = {}
+    try:
+        r = await client.get("https://fapi.binance.com/fapi/v1/premiumIndex", params={"symbol": symbol}, timeout=6.0)
+        if r.status_code == 200:
+            d = r.json()
+            out["funding_rate_pct"] = round(float(d.get("lastFundingRate", 0.0)) * 100.0, 4)
+    except Exception:
+        pass
+    try:
+        r = await client.get(
+            "https://fapi.binance.com/futures/data/openInterestHist",
+            params={"symbol": symbol, "period": "4h", "limit": 7},
+            timeout=6.0,
+        )
+        if r.status_code == 200:
+            rows = r.json()
+            if len(rows) >= 2:
+                oi_now = float(rows[-1]["sumOpenInterestValue"])
+                oi_prev = float(rows[0]["sumOpenInterestValue"])
+                out["oi_change_24h_pct"] = round((oi_now - oi_prev) / max(oi_prev, 1e-9) * 100.0, 2)
+    except Exception:
+        pass
+    return out
+
+
 # ---------- Core 4H Evaluation Pass ----------
 
 async def run_decision_cycle(
@@ -336,9 +364,7 @@ async def run_decision_cycle(
             )
             continue
 
-        # In live mode, evaluate open positions when there are headlines OR on a spike trigger
-        if open_pos and reason != "SPIKE" and not pkg["headlines"]:
-            continue
+        # Evaluate both flat setups and open positions (for active MOVE_SL/CLOSE)
 
         live_px = prices.get(sym, pkg["raw_price"])
         g = await asyncio.to_thread(gate.evaluate, pkg["ta_dossier"], pkg["headlines"], live_px, pkg["raw_atr"])
@@ -353,11 +379,35 @@ async def run_decision_cycle(
             flush=True,
         )
 
-        if open_pos and choice == "close_position" and conf >= 0.72:
-            pnl = broker.close_position(sym, live_px, now_ms, "D1_CLOSE")
-            msg = f"CLOSED {sym} by D1 @ {live_px:.2f} | PnL=${pnl:+.2f}"
-            print(f"  >>> {msg}", flush=True)
-            await send_alert(webhook_url, f"D1 Early Exit: {sym}", msg)
+        if open_pos:
+            if choice == "close_position" and conf >= 0.72:
+                pnl = broker.close_position(sym, live_px, now_ms, "D1_CLOSE")
+                msg = f"CLOSED {sym} by D1 @ {live_px:.2f} | PnL=${pnl:+.2f}"
+                print(f"  >>> {msg}", flush=True)
+                await send_alert(webhook_url, f"D1 Early Exit: {sym}", msg)
+                continue
+            if (not decisions_only) and (team is not None) and (llm_today < max_daily_llm):
+                sc_open = dict(sc)
+                if btc_context and sym != "BTCUSDT":
+                    sc_open["btc_leader_context"] = btc_context
+                fut = await fetch_futures_context(client, sym)
+                if fut:
+                    sc_open["perp_microstructure"] = fut
+                dec_obj, _ = await team.decide(pkg["ta_dossier"], g["filtered_headlines"], scorecard=sc_open)
+                if not dec_obj.thesis.startswith("LLM fallback after retries:"):
+                    llm_today += 1
+                    set_state(broker, "llm_calls_today", str(llm_today))
+                    m_tag = (getattr(team, "last_meta", {}) or {}).get("model", "LLM")[:18]
+                    if dec_obj.action == "CLOSE":
+                        pnl = broker.close_position(sym, live_px, now_ms, f"LLM_CLOSE")
+                        msg = f"CLOSED {sym} by {m_tag} @ {live_px:.2f} | PnL=${pnl:+.2f}\n{dec_obj.thesis}"
+                        print(f"  >>> {msg}", flush=True)
+                        await send_alert(webhook_url, f"LLM Exit: {sym}", msg)
+                    elif dec_obj.action == "MOVE_SL" and dec_obj.stop_loss:
+                        if broker.move_stop_loss(sym, dec_obj.stop_loss, live_px):
+                            msg = f"SL tightened on {sym} -> {dec_obj.stop_loss:.2f} ({m_tag})\n{dec_obj.thesis}"
+                            print(f"  >>> {msg}", flush=True)
+                            await send_alert(webhook_url, f"SL Moved: {sym}", msg)
             continue
 
         if not open_pos and choice in ("open_long", "open_short"):
@@ -381,6 +431,9 @@ async def run_decision_cycle(
         sc = dict(g["scorecard"])
         if btc_context and sym != "BTCUSDT":
             sc["btc_leader_context"] = btc_context
+        fut = await fetch_futures_context(client, sym)
+        if fut:
+            sc["perp_microstructure"] = fut
 
         live_px = prices.get(sym, pkg["raw_price"])
         raw_atr = pkg["raw_atr"]

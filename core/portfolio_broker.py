@@ -4,7 +4,7 @@ from typing import Optional
 
 
 class PortfolioBroker:
-    CRYPTO_CLUSTER = {"BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "AVAXUSDT", "DOGEUSDT"}
+    CRYPTO_CLUSTER = {"BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "AVAXUSDT", "DOGEUSDT", "LINKUSDT", "SUIUSDT", "ADAUSDT", "LTCUSDT"}
 
     def __init__(self, db_path: Path, starting_balance: float, risk_cfg: dict, reset: bool = False):
         db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -234,6 +234,20 @@ class PortfolioBroker:
         self.conn.execute("DELETE FROM positions WHERE symbol = ?", (symbol,))
         self.conn.commit()
         return total_pnl
+
+    def move_stop_loss(self, symbol: str, new_sl: float, mark_price: float) -> bool:
+        pos = self.get_open_position(symbol)
+        if not pos or not new_sl:
+            return False
+        if pos["side"] == "LONG" and pos["stop_loss"] < new_sl < mark_price:
+            self.conn.execute("UPDATE positions SET stop_loss = ? WHERE symbol = ?", (new_sl, symbol))
+            self.conn.commit()
+            return True
+        if pos["side"] == "SHORT" and mark_price < new_sl < pos["stop_loss"]:
+            self.conn.execute("UPDATE positions SET stop_loss = ? WHERE symbol = ?", (new_sl, symbol))
+            self.conn.commit()
+            return True
+        return False
 
     def step_bar(self, symbol: str, bar_open: float, bar_high: float, bar_low: float, bar_close: float, bar_time: int, atr: float):
         pos = self.get_open_position(symbol)
