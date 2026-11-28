@@ -65,9 +65,12 @@ async def send_alert(webhook_url: str, title: str, body: str):
         tg_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
         if tg_token and tg_chat:
             try:
+                msg_text = f"{title}\n{body}".strip()
+                if len(msg_text) > 3900:
+                    msg_text = msg_text[:3885] + "\n...(truncated)"
                 resp = await client.post(
                     f"https://api.telegram.org/bot{tg_token}/sendMessage",
-                    json={"chat_id": tg_chat, "text": f"{title}\n{body}"},
+                    json={"chat_id": tg_chat, "text": msg_text},
                 )
                 if resp.status_code != 200:
                     print(f"  [telegram error] {resp.status_code}: {resp.text}", flush=True)
@@ -333,6 +336,10 @@ async def run_decision_cycle(
     heat_full = (max_heat_usd - broker.current_open_risk_usd()) < eq * 0.008
     min_qual = float(getattr(gate, "min_setup_quality", 1.35))
 
+    skipped_notes: list[str] = []
+    d1_notes: list[str] = []
+    llm_notes: list[str] = []
+    action_notes: list[str] = []
     candidates = []
     for sym, pkg in pkgs.items():
         h4 = pkg["ta_dossier"]["four_hour_context"]
@@ -362,6 +369,7 @@ async def run_decision_cycle(
                 f"phase={h4.get('trend_phase', h4['regime'])}",
                 flush=True,
             )
+            skipped_notes.append(f"{sym.replace('USDT','')}(ADX {adx:.0f})")
             continue
 
         # Evaluate both flat setups and open positions (for active MOVE_SL/CLOSE)
@@ -378,12 +386,14 @@ async def run_decision_cycle(
             f"phase={h4.get('trend_phase', h4['regime'])}",
             flush=True,
         )
+        d1_notes.append(f"• {sym}: {choice} (c={conf:.2f}, q={s_qual:.2f})")
 
         if open_pos:
             if choice == "close_position" and conf >= 0.72:
                 pnl = broker.close_position(sym, live_px, now_ms, "D1_CLOSE")
                 msg = f"CLOSED {sym} by D1 @ {live_px:.2f} | PnL=${pnl:+.2f}"
                 print(f"  >>> {msg}", flush=True)
+                action_notes.append(f"• {msg}")
                 await send_alert(webhook_url, f"D1 Early Exit: {sym}", msg)
                 continue
             if (not decisions_only) and (team is not None) and (llm_today < max_daily_llm):
@@ -398,16 +408,21 @@ async def run_decision_cycle(
                     llm_today += 1
                     set_state(broker, "llm_calls_today", str(llm_today))
                     m_tag = (getattr(team, "last_meta", {}) or {}).get("model", "LLM")[:18]
+                    llm_notes.append(f"• {sym} [OPEN] ({m_tag}): {dec_obj.action} ({dec_obj.confidence}%) — {dec_obj.thesis[:220]}")
                     if dec_obj.action == "CLOSE":
-                        pnl = broker.close_position(sym, live_px, now_ms, f"LLM_CLOSE")
+                        pnl = broker.close_position(sym, live_px, now_ms, "LLM_CLOSE")
                         msg = f"CLOSED {sym} by {m_tag} @ {live_px:.2f} | PnL=${pnl:+.2f}\n{dec_obj.thesis}"
                         print(f"  >>> {msg}", flush=True)
+                        action_notes.append(f"• CLOSED {sym} @ {live_px:.2f} ({pnl:+.2f})")
                         await send_alert(webhook_url, f"LLM Exit: {sym}", msg)
                     elif dec_obj.action == "MOVE_SL" and dec_obj.stop_loss:
                         if broker.move_stop_loss(sym, dec_obj.stop_loss, live_px):
                             msg = f"SL tightened on {sym} -> {dec_obj.stop_loss:.2f} ({m_tag})\n{dec_obj.thesis}"
                             print(f"  >>> {msg}", flush=True)
+                            action_notes.append(f"• SL moved {sym} -> {dec_obj.stop_loss:.2f}")
                             await send_alert(webhook_url, f"SL Moved: {sym}", msg)
+                else:
+                    llm_notes.append(f"• {sym} [OPEN]: LLM error ({dec_obj.thesis[:120]})")
             continue
 
         if not open_pos and choice in ("open_long", "open_short"):
@@ -458,6 +473,7 @@ async def run_decision_cycle(
                 tag = f"LLM({m_tag})"
                 if act == "HOLD":
                     print(f"  [{tag} VETO] {sym}: {dec_obj.thesis}", flush=True)
+                llm_notes.append(f"• {sym} [NEW] ({m_tag}): {act} ({conf_int}%) — {dec_obj.thesis[:220]}")
 
         if not use_llm:
             is_long = sc["d1_choice"] == "open_long"
@@ -477,8 +493,27 @@ async def run_decision_cycle(
                 sym, act, live_px, sl, tp, conf_int, raw_atr, now_ms, thesis, prices, high_conviction=high_conv
             )
             print(f"  [{tag}] {msg}", flush=True)
+            action_notes.append(f"• [{tag}] {msg}")
             if ok:
                 await send_alert(webhook_url, f"OPEN {sym} ({tag})", f"{msg}\nThesis: {thesis}")
+
+    eq_after = broker.get_equity(prices)
+    ret_after = (eq_after - app_cfg.market.starting_balance) / max(app_cfg.market.starting_balance, 1e-9) * 100.0
+    parts = [
+        f"Eq: ${eq_after:,.2f} ({ret_after:+.2f}%) | Open: {len(broker.get_open_positions())}/{max_open_pos} | Heat: ${broker.current_open_risk_usd():.1f} | LLM: {llm_today}/{max_daily_llm}",
+        "",
+        "Actions:",
+        *(action_notes if action_notes else ["• No trades opened or closed."]),
+        "",
+        "Model Thoughts:",
+        *(llm_notes if llm_notes else ["• No setups reached LLM (all filtered/held by D1 & chop filter)."]),
+        "",
+        f"D1 Gate ({len(d1_notes)} scanned, {len(skipped_notes)} skipped):",
+        *(d1_notes[:8] if d1_notes else ["• None (all markets in chop/guard filter)."]),
+    ]
+    if skipped_notes:
+        parts.append(f"Skipped: {', '.join(skipped_notes)}")
+    return "\n".join(parts)
 
 
 # ---------- Main Live Loop ----------
@@ -767,7 +802,7 @@ async def run_ci_tick(args):
         # 2. Run 4H decision cycle (D1 + Google AI Studio Hydrogen)
         cur_bucket = now_ms // interval_ms
         if args.force or cur_bucket != last_bucket:
-            await run_decision_cycle(
+            cycle_summary = await run_decision_cycle(
                 client, mconn, broker, prices, last_atrs, now_ms,
                 reason=f"CI_{args.interval_hours}H",
                 decisions_only=args.decisions_only,
@@ -776,11 +811,30 @@ async def run_ci_tick(args):
                 webhook_url=webhook_url,
             )
             set_state(broker, "last_eval_bucket", str(cur_bucket))
+            summary_title = f"TraderBot {args.interval_hours}H Scan ({fmt_ts(now_ms)})"
+            summary_body = cycle_summary
         else:
             broker.log_equity(now_ms, prices)
             print(f"[{fmt_ts(now_ms)}] Same {args.interval_hours}h bucket already evaluated; watchdog updated.", flush=True)
+            eq_now = broker.get_equity(prices)
+            ret_now = (eq_now - app_cfg.market.starting_balance) / max(app_cfg.market.starting_balance, 1e-9) * 100.0
+            open_pos_now = broker.get_open_positions()
+            pos_lines = []
+            for s, pos in open_pos_now.items():
+                px = prices.get(s, pos["last_price"])
+                mult = 1.0 if pos["side"] == "LONG" else -1.0
+                unrl = (px - pos["entry_price"]) * pos["qty"] * mult + pos["realized_partial_pnl"]
+                pos_lines.append(f"• {s} {pos['side']} @ {pos['entry_price']:.2f} (mark {px:.2f}, PnL {unrl:+.2f})")
+            next_ms = (cur_bucket + 1) * interval_ms
+            summary_title = f"TraderBot Watchdog ({fmt_ts(now_ms)})"
+            summary_body = "\n".join([
+                f"Eq: ${eq_now:,.2f} ({ret_now:+.2f}%) | Open: {len(open_pos_now)}/{app_cfg.risk.max_open_positions} | Heat: ${broker.current_open_risk_usd():.1f}",
+                *(pos_lines if pos_lines else ["• No open positions."]),
+                f"Next 4H AI scan after {fmt_ts(next_ms)}.",
+            ])
 
         write_status_markdown(broker, prices, app_cfg.market.starting_balance)
+        await send_alert(webhook_url, summary_title, summary_body)
 
     broker.close()
     mconn.close()
