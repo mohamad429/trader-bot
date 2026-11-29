@@ -1,14 +1,16 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-29 20:48 UTC`
+**Updated:** `2026-11-29 21:07 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$995.99** | **-0.40%** | $999.03 | $12.5 | 0 | 0.0% | 0.0 | 0.4% |
+| **$982.87** | **-1.71%** | $983.38 | $12.2 | 1 | 0.0% | 0.0 | 1.56% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `XRPUSDT` | crypto | **LONG** | 0.94508 | 0.94360 | 0.93900 | 0.95700 | — | **-4.01** |
+| `GBPUSD` | forex | **SHORT** | 1.3083 | 1.3085 | 1.3115 | 1.3013 | — | **-1.52** |
 
 ## Recent Closed Trades
-_No closed trades yet._
+| Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
+|---|---|---|---:|---:|---:|---|---|
+| 2026-11-29 21:03 UTC | `XRPUSDT` | LONG | 0.94508 | 0.93842 | **-15.61** | `STOP_LOSS` | gemma-4-31b-it: 15m Trend Pullback with high-volume lower wick rejection at local support. Alig |
