@@ -1,17 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-29 16:02 UTC`
+**Updated:** `2026-11-29 16:32 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$998.48** | **-0.15%** | $969.04 | $91.9 | 3 | 33.3% | 0.49 | 4.99% |
+| **$998.03** | **-0.20%** | $969.04 | $91.9 | 3 | 33.3% | 0.49 | 4.99% |
 
 ## Open Positions
 | Symbol | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---:|---:|---:|---:|:---:|---:|
-| `XRPUSDT` | **LONG** | 0.94 | 0.95 | 0.94 | 0.96 | ✅ | **+27.53** |
-| `SOLUSDT` | **LONG** | 71.70 | 72.12 | 70.54 | 73.93 | — | **+13.00** |
-| `ADAUSDT` | **SHORT** | 0.14 | 0.15 | 0.15 | 0.14 | — | **-7.70** |
-| `DOGEUSDT` | **LONG** | 0.06 | 0.06 | 0.06 | 0.06 | — | **+4.07** |
+| `XRPUSDT` | **LONG** | 0.94 | 0.95 | 0.94 | 0.96 | ✅ | **+29.35** |
+| `SOLUSDT` | **LONG** | 71.70 | 72.17 | 70.54 | 73.93 | — | **+14.69** |
+| `ADAUSDT` | **SHORT** | 0.14 | 0.15 | 0.15 | 0.14 | — | **-6.17** |
+| `DOGEUSDT` | **LONG** | 0.06 | 0.06 | 0.06 | 0.06 | — | **-1.42** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
