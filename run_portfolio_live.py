@@ -540,12 +540,12 @@ async def run_decision_cycle(
             try:
                 q = await asyncio.to_thread(gate.quick_scan, pkg["ta_dossier"])
                 sc1 = float(q["score"])
-                if sc1 >= 0.42:
+                if sc1 >= 0.20:
                     radar_scored.append((sc1, sym, pkg))
             except Exception as e:
                 print(f"  [D1-S1 warn] {sym}: {e}", flush=True)
         radar_scored.sort(key=lambda x: x[0], reverse=True)
-        stage1_shortlist = [(sym, pkg) for _, sym, pkg in radar_scored[:8]]
+        stage1_shortlist = [(sym, pkg) for _, sym, pkg in radar_scored[:6]]
         print(
             f"  [D1 Stage-1 Radar] {len(flat_eligible)} eligible -> {len(stage1_shortlist)} shortlisted: "
             + ", ".join(f"{s}({sc:.2f})" for sc, s, _ in radar_scored[:8]),

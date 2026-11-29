@@ -250,7 +250,7 @@ class GeminiDecisionGate:
                 "instructions": (
                     "Is this asset showing an actionable intraday setup right now "
                     "(clean trend pullback, fresh high-vol breakout, or sharp S/R rejection wick) "
-                    "WITHOUT dead chop or late climax overextension?"
+                    "worth deeper Stage-2 inspection right now?"
                 ),
             }
         }
