@@ -294,49 +294,166 @@ class LLMRouter:
                 self.log_cb(f"[LLM skip] {slot_key}: missing API key")
                 continue
 
-            t0 = time.perf_counter()
-            try:
-                raw, usage = await call_provider_chat(
-                    provider, api_key, slot, self.cfg.system_prompt, payload
-                )
-                latency_ms = int((time.perf_counter() - t0) * 1000)
-                dec = TradeDecision(**extract_json(raw))
-                self.last_meta = {
-                    "provider": slot.provider_id,
-                    "model": slot.model,
-                    "latency_ms": latency_ms,
-                    "fallback_used": idx > 0,
-                    **usage,
-                }
-                if idx > 0:
-                    self.log_cb(f"[LLM fallback ok] {slot_key} ({latency_ms}ms)")
-                return dec, raw
+            max_attempts = 3 if idx == 0 else 2
+            for attempt in range(max_attempts):
+                t0 = time.perf_counter()
+                try:
+                    raw, usage = await call_provider_chat(
+                        provider, api_key, slot, self.cfg.system_prompt, payload
+                    )
+                    latency_ms = int((time.perf_counter() - t0) * 1000)
+                    dec = TradeDecision(**extract_json(raw))
+                    self.last_meta = {
+                        "provider": slot.provider_id,
+                        "model": slot.model,
+                        "latency_ms": latency_ms,
+                        "fallback_used": idx > 0,
+                        **usage,
+                    }
+                    if idx > 0:
+                        self.log_cb(f"[LLM fallback ok] {slot_key} ({latency_ms}ms)")
+                    return dec, raw
 
-            except ProviderHTTPError as e:
-                last_err = e
-                self.last_errors.append(f"{slot.model}: {str(e)[:90]}")
-                if e.status_code == 401:
-                    self.log_cb(f"[LLM 401 Auth] {slot_key}: check API key / auth header")
-                    self._cooldown_until[slot_key] = now + 3600
-                elif e.status_code == 429:
-                    self.log_cb(f"[LLM 429 Quota] {slot_key} -> cooling down 300s")
-                    self._cooldown_until[slot_key] = now + 300
-                elif e.status_code in (500, 502, 503, 504):
-                    self.log_cb(f"[LLM {e.status_code}] {slot_key} -> cooling down 90s")
-                    self._cooldown_until[slot_key] = now + 90
-                else:
-                    self.log_cb(f"[LLM err] {slot_key}: {str(e)[:140]}")
-            except (httpx.TimeoutException, asyncio.TimeoutError) as e:
-                last_err = e
-                self.last_errors.append(f"{slot.model}: timeout>{slot.timeout_sec}s")
-                self.log_cb(f"[LLM timeout] {slot_key} >{slot.timeout_sec}s -> cooling down 60s")
-                self._cooldown_until[slot_key] = now + 60
-            except Exception as e:
-                last_err = e
-                self.last_errors.append(f"{slot.model}: {type(e).__name__}: {str(e)[:70]}")
-                self.log_cb(f"[LLM {type(e).__name__}] {slot_key}: {str(e)[:140]}")
+                except ProviderHTTPError as e:
+                    last_err = e
+                    if e.status_code == 401:
+                        self.last_errors.append(f"{slot.model}: 401")
+                        self._cooldown_until[slot_key] = time.monotonic() + 3600
+                        break
+                    elif e.status_code == 429:
+                        self.last_errors.append(f"{slot.model}: 429 quota")
+                        self._cooldown_until[slot_key] = time.monotonic() + 300
+                        break
+                    elif e.status_code in (500, 502, 503, 504):
+                        if attempt + 1 < max_attempts:
+                            wait_s = 3 * (attempt + 1)
+                            self.log_cb(f"[LLM {e.status_code}] {slot_key} busy -> retry in {wait_s}s")
+                            await asyncio.sleep(wait_s)
+                            continue
+                        self.last_errors.append(f"{slot.model}: HTTP {e.status_code} (3x)")
+                        break
+                    else:
+                        self.last_errors.append(f"{slot.model}: {str(e)[:80]}")
+                        break
+                except (httpx.TimeoutException, asyncio.TimeoutError) as e:
+                    last_err = e
+                    if attempt + 1 < max_attempts:
+                        await asyncio.sleep(2)
+                        continue
+                    self.last_errors.append(f"{slot.model}: timeout>{slot.timeout_sec}s")
+                    break
+                except Exception as e:
+                    last_err = e
+                    self.last_errors.append(f"{slot.model}: {type(e).__name__}: {str(e)[:60]}")
+                    break
 
         return (
             TradeDecision(action="HOLD", confidence=0, thesis=f"LLM fallback after retries: {last_err}"),
             "",
         )
+    async def decide_batch(
+        self,
+        candidates: list[dict],
+        headlines: list[str],
+        btc_context: Optional[dict],
+        open_positions: list[dict],
+        avail_slots: int,
+    ) -> tuple[dict[str, TradeDecision], bool]:
+        """Evaluates all passing setups in ONE single LLM call. Returns (decisions_by_sym, all_failed)."""
+        batch_prompt = (
+            self.cfg.system_prompt
+            + "\n\nPORTFOLIO BATCH MODE:\n"
+            + f"You are evaluating {len(candidates)} candidate setups simultaneously with {avail_slots} open portfolio slot(s) available.\n"
+            + "Compare them side-by-side and approve ONLY the best non-redundant setup(s) (or HOLD on weak ones).\n"
+            + 'Respond ONLY with valid JSON mapping each candidate symbol to its decision:\n'
+            + '{"decisions": {"SYMBOL": {"action": "HOLD|OPEN_LONG|OPEN_SHORT", '
+            + '"stop_loss": 0.0, "take_profit": 0.0, "confidence": 0, "thesis": "..."}}}'
+        )
+        packet = {
+            "available_slots": avail_slots,
+            "btc_leader_context": btc_context,
+            "open_positions": open_positions,
+            "relevant_headlines": headlines,
+            "candidates": candidates,
+        }
+        payload = json.dumps(packet, separators=(",", ":"))
+        cand_syms = {c["symbol"] for c in candidates}
+
+        last_err: Optional[Exception] = None
+        self.last_errors = []
+        now = time.monotonic()
+
+        for idx, slot in enumerate(self.cfg.model_chain):
+            slot_key = f"{slot.provider_id}:{slot.model}"
+            if now < self._cooldown_until.get(slot_key, 0.0):
+                self.last_errors.append(f"{slot.model}: cooldown")
+                continue
+
+            provider = self.cfg.get_provider(slot.provider_id)
+            if not provider or not provider.enabled:
+                continue
+
+            api_key = resolve_api_key(provider, self.secrets)
+            if provider.auth_type != "none" and not api_key and provider.kind in ("google_ai_studio", "openrouter"):
+                continue
+
+            max_attempts = 3 if idx == 0 else 2
+            for attempt in range(max_attempts):
+                t0 = time.perf_counter()
+                try:
+                    raw, usage = await call_provider_chat(provider, api_key, slot, batch_prompt, payload)
+                    latency_ms = int((time.perf_counter() - t0) * 1000)
+                    parsed = extract_json(raw)
+                    dec_map = parsed.get("decisions") if isinstance(parsed.get("decisions"), dict) else parsed
+                    out: dict[str, TradeDecision] = {}
+                    for sym, val in (dec_map or {}).items():
+                        if sym in cand_syms and isinstance(val, dict):
+                            out[sym] = TradeDecision(**val)
+                    if not out:
+                        raise ValueError("Batch JSON returned 0 matching candidate symbols")
+
+                    self.last_meta = {
+                        "provider": slot.provider_id,
+                        "model": slot.model,
+                        "latency_ms": latency_ms,
+                        "fallback_used": idx > 0,
+                        **usage,
+                    }
+                    if idx > 0:
+                        self.log_cb(f"[LLM batch fallback ok] {slot_key} ({latency_ms}ms)")
+                    return out, False
+
+                except ProviderHTTPError as e:
+                    last_err = e
+                    if e.status_code == 401:
+                        self.last_errors.append(f"{slot.model}: 401")
+                        self._cooldown_until[slot_key] = time.monotonic() + 3600
+                        break
+                    elif e.status_code == 429:
+                        self.last_errors.append(f"{slot.model}: 429 quota")
+                        self._cooldown_until[slot_key] = time.monotonic() + 300
+                        break
+                    elif e.status_code in (500, 502, 503, 504):
+                        if attempt + 1 < max_attempts:
+                            wait_s = 3 * (attempt + 1)
+                            self.log_cb(f"[LLM {e.status_code}] {slot_key} busy -> retry in {wait_s}s")
+                            await asyncio.sleep(wait_s)
+                            continue
+                        self.last_errors.append(f"{slot.model}: HTTP {e.status_code} (3x)")
+                        break
+                    else:
+                        self.last_errors.append(f"{slot.model}: {str(e)[:80]}")
+                        break
+                except (httpx.TimeoutException, asyncio.TimeoutError) as e:
+                    last_err = e
+                    if attempt + 1 < max_attempts:
+                        await asyncio.sleep(2)
+                        continue
+                    self.last_errors.append(f"{slot.model}: timeout>{slot.timeout_sec}s")
+                    break
+                except Exception as e:
+                    last_err = e
+                    self.last_errors.append(f"{slot.model}: {type(e).__name__}: {str(e)[:60]}")
+                    break
+
+        return {}, True

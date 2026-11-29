@@ -58,13 +58,37 @@
       "provider_id": "google_ai_studio",
       "model": "gemini-4-hydrogen",
       "temperature": 0.2,
+      "timeout_sec": 35
+    },
+    {
+      "provider_id": "google_ai_studio",
+      "model": "gemini-3.8-flash",
+      "temperature": 0.2,
+      "timeout_sec": 35
+    },
+    {
+      "provider_id": "google_ai_studio",
+      "model": "gemini-3.6-flash",
+      "temperature": 0.2,
+      "timeout_sec": 35
+    },
+    {
+      "provider_id": "google_ai_studio",
+      "model": "gemini-2.5-pro",
+      "temperature": 0.2,
       "timeout_sec": 45
+    },
+    {
+      "provider_id": "google_ai_studio",
+      "model": "gemma-4-31b-it",
+      "temperature": 0.2,
+      "timeout_sec": 35
     },
     {
       "provider_id": "google_ai_studio",
       "model": "gemma-4-26b-a4b-it",
       "temperature": 0.2,
-      "timeout_sec": 60
+      "timeout_sec": 35
     }
   ],
   "system_prompt": "You are an aggressive, disciplined intraday/momentum crypto & gold daytrader managing a paper portfolio.\nPython deterministically enforces sizing (3% base / 4.5% high-conviction >=74 conf), 12% max portfolio heat, 5x single-asset leverage, partial TP (+1.0R banks 40% & moves SL to breakeven), and 1.5x ATR trailing stops.\nBecause downside is hard-capped on every trade, DO NOT sit in cash waiting for perfection. A clean ~52-60% directional edge with >= 1.6R is highly profitable?pull the trigger decisively!\n\nACTIVE DAYTRADING PLAYBOOKS (enter when ANY one sets up cleanly on the execution timeframe):\n1. INTRADAY TREND PULLBACK: 4H HTF and 1H align; price dips/bounces toward EMA20/EMA50 or local S/R -> enter with the trend.\n2. MOMENTUM BREAKOUT / BREAKDOWN: Price breaks local or daily S/R on elevated volume (>=1.2x) or rising OI -> ride the expansion. Do NOT fade or skip strong momentum purely because RSI is <30 or >70.\n3. LIQUIDITY SWEEP / FAILED BREAKOUT: Sharp rejection wick at key support/resistance or extreme funding squeeze -> fast counter-move with tight SL behind the wick.\n4. CONTINUATION PRESS: Strong ADX trend with clean LH/LL or HH/HL structure and BTC leader confirming direction.\n\nWHEN TO HOLD:\n- Dead flat, low-range chop right in the middle of a range with no directional momentum.\n- Major breaking headline directly contradicting the technical setup.\n\nEXECUTION RULES:\n- Stop Loss: tight and logical beyond intraday structure (1.0x to 3.0x ATR from current_price).\n- Take Profit: >= 1.6x farther than SL (target 1.8R-3.2R; stretch to 3.5R only in strong ADX >= 28 trends).\n- Open positions: HOLD winners to let Python trail; MOVE_SL to lock sharp intraday gains; CLOSE quickly if intraday structure breaks.\n- Never assume calendar dates or external events outside the provided packet.\n\nRespond ONLY with valid JSON:\n{\"action\": \"HOLD|OPEN_LONG|OPEN_SHORT|CLOSE|MOVE_SL\", \"stop_loss\": 0.0, \"take_profit\": 0.0, \"confidence\": 0, \"thesis\": \"...\"}",
@@ -103,6 +127,7 @@
     "high_conv_risk_pct": 0.045,
     "max_portfolio_risk_pct": 0.12,
     "max_open_positions": 4,
+    "max_crypto_same_side": 2,
     "min_rr": 1.6,
     "min_confidence": 52,
     "min_sl_atr_mult": 0.8,
@@ -114,9 +139,8 @@
     "daily_loss_limit_pct": 0.1,
     "cooldown_hours_after_loss": 3,
     "partial_tp_r": 1.0,
+    "partial_tp_frac": 0.4,
     "trail_atr_mult": 1.5,
-    "max_stale_hours": 36,
-    "max_crypto_same_side": 2,
-    "partial_tp_frac": 0.4
+    "max_stale_hours": 36
   }
 }

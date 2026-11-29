@@ -1,7 +1,7 @@
 llm:
   provider: "google_ai_studio"
   api_key: "AQ.Ab8RN6LALtOfzrwpoLfEaKyhZXudWpUnieRw_M8aTm-rzPy0zw"
-  api_key_env: "AQ.Ab8RN6LALtOfzrwpoLfEaKyhZXudWpUnieRw_M8aTm-rzPy0zw"
+  api_key_env: ""
   trader_model: "gemini-4-hydrogen"
   fallback_models:
     - "gemma-4-26b-a4b-it"
@@ -9,7 +9,7 @@ llm:
 decisions:
   enabled: true
   endpoint: "https://generativelanguage.googleapis.com/v1beta/decisions"
-  api_key: "AQ.Ab8RN6LALtOfzrwpoLfEaKyhZXudWpUnieRw_M8aTm-rzPy0zw"
+  api_key: ""
   model: "gemini-decision-1"
   entry_conf_min: 0.62
   escalate_threshold: 0.66

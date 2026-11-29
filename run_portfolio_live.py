@@ -420,12 +420,7 @@ async def run_decision_cycle(
             pos_view = pkg["ta_dossier"]["portfolio"]["open_position"] or {}
             unrl_pct = abs(float(pos_view.get("unrealized_pnl_pct", 0.0)))
             held_h = int((now_ms - open_pos["open_time"]) // 3_600_000)
-            need_open_llm = (
-                float(sc.get("event_risk_0_to_3", 0.0)) >= 1.5
-                or choice == "close_position"
-                or unrl_pct >= 1.2
-                or (held_h > 0 and held_h % 3 == 0)
-            )
+            need_open_llm = (float(sc.get("event_risk_0_to_3", 0.0)) >= 2.0 or choice == "close_position")
             if need_open_llm and (not decisions_only) and (team is not None) and (llm_today < max_daily_llm):
                 sc_open = dict(sc)
                 if btc_context and sym != "BTCUSDT":
