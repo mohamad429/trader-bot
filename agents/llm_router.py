@@ -1,5 +1,6 @@
 import asyncio
 import json
+import random
 import re
 import time
 from typing import Callable, Literal, Optional
@@ -366,19 +367,29 @@ class LLMRouter:
         recent_trades: Optional[list[dict]] = None,
     ) -> tuple[dict[str, TradeDecision], bool]:
         """
-        Long-context Hedge Fund Desk call: evaluates ALL open positions AND all Stage-2 candidates
-        side-by-side in ONE single request. Returns (decisions_by_sym, all_failed).
+        Long-context Hedge Fund Desk call with 2-round jittered retry on 503/timeouts.
+        Evaluates ALL open positions AND all Stage-2 candidates side-by-side in ONE request.
         """
         batch_prompt = (
             self.cfg.system_prompt
-            + "\n\nPORTFOLIO BATCH DESK MODE (SINGLE ATOMIC REVIEW):\n"
-            + f"- You are reviewing {len(open_positions)} OPEN position(s) and {len(candidates)} NEW candidate(s) simultaneously.\n"
-            + f"- Currently available new portfolio slots: {avail_slots} (plus any slot you free via CLOSE).\n"
-            + "- For OPEN positions, return HOLD, MOVE_SL (to tighten SL and lock profit), or CLOSE (if structure broke).\n"
-            + "- For NEW candidates, compare their 48-bar exec_ohlcv_csv, 24-bar htf4_ohlcv_csv, D1 chase_risk, funding/OI, and the cross-market relative_strength_table.\n"
-            + "- Pick ONLY the cleanest leader for longs / weakest laggard for shorts. Do NOT open opposite-direction correlated crypto trades at the same time!\n"
-            + "- Check recent_closed_trades to adapt to the current session (e.g. if breakouts keep getting wicked out, prefer pullbacks/sweeps).\n"
-            + 'Respond ONLY with valid JSON mapping each reviewed symbol to its decision:\n'
+            + "
+
+PORTFOLIO BATCH DESK MODE (SINGLE ATOMIC REVIEW):
+"
+            + f"- You are reviewing {len(open_positions)} OPEN position(s) and {len(candidates)} NEW candidate(s) simultaneously.
+"
+            + f"- Currently available new portfolio slots: {avail_slots} (plus any slot you free via CLOSE).
+"
+            + "- For OPEN positions, return HOLD, MOVE_SL (to tighten SL and lock profit), or CLOSE (if structure broke).
+"
+            + "- For NEW candidates, compare their 32-bar exec_ohlcv_csv, 16-bar htf4_ohlcv_csv, D1 chase_risk, funding/OI, and the cross-market relative_strength_table.
+"
+            + "- Pick ONLY the cleanest leader(s) for longs / weakest laggard(s) for shorts. Do NOT open opposite-direction correlated crypto trades at the same time!
+"
+            + "- Check recent_closed_trades to adapt to the current session.
+"
+            + 'Respond ONLY with valid JSON mapping each reviewed symbol to its decision:
+'
             + '{"decisions": {"SYMBOL": {"action": "HOLD|OPEN_LONG|OPEN_SHORT|CLOSE|MOVE_SL", '
             + '"stop_loss": 0.0, "take_profit": 0.0, "confidence": 0, "thesis": "2 concise sentences"}}}'
         )
@@ -387,7 +398,7 @@ class LLMRouter:
             "btc_leader_context": btc_context,
             "relative_strength_table": relative_strength or [],
             "recent_closed_trades": recent_trades or [],
-            "relevant_headlines": headlines[:18],
+            "relevant_headlines": headlines[:14],
             "open_positions": open_positions,
             "candidates": candidates,
         }
@@ -395,77 +406,100 @@ class LLMRouter:
         valid_syms = {c["symbol"] for c in candidates} | {p["symbol"] for p in open_positions}
 
         self.last_errors = []
-        now = time.time()
 
-        for idx, slot in enumerate(self.cfg.model_chain):
-            slot_key = f"{slot.provider_id}:{slot.model}"
-            if now < self._cooldown_until.get(slot_key, 0.0):
-                self.last_errors.append(f"{slot.model}: cooldown")
-                continue
+        # Up to 2 full rounds across the chain so brief global 503 storms recover cleanly
+        for round_idx in range(2):
+            now = time.time()
+            transient_keys: list[str] = []
 
-            provider = self.cfg.get_provider(slot.provider_id)
-            if not provider or not provider.enabled:
-                continue
+            for idx, slot in enumerate(self.cfg.model_chain):
+                slot_key = f"{slot.provider_id}:{slot.model}"
+                if now < self._cooldown_until.get(slot_key, 0.0):
+                    if round_idx == 0:
+                        self.last_errors.append(f"{slot.model}: cooldown")
+                    continue
 
-            api_key = resolve_api_key(provider, self.secrets)
-            if provider.auth_type != "none" and not api_key and provider.kind in ("google_ai_studio", "openrouter"):
-                continue
+                provider = self.cfg.get_provider(slot.provider_id)
+                if not provider or not provider.enabled:
+                    continue
 
-            max_attempts = 2 if idx == 0 else 1
-            for attempt in range(max_attempts):
-                t0 = time.perf_counter()
-                try:
-                    raw, usage = await call_provider_chat(provider, api_key, slot, batch_prompt, payload)
-                    latency_ms = int((time.perf_counter() - t0) * 1000)
-                    parsed = extract_json(raw)
-                    dec_map = parsed.get("decisions") if isinstance(parsed.get("decisions"), dict) else parsed
-                    out: dict[str, TradeDecision] = {}
-                    for sym, val in (dec_map or {}).items():
-                        if sym in valid_syms and isinstance(val, dict):
-                            out[sym] = TradeDecision(**val)
-                    if not out:
-                        raise ValueError("Batch JSON returned 0 matching symbols")
+                api_key = resolve_api_key(provider, self.secrets)
+                if provider.auth_type != "none" and not api_key and provider.kind in ("google_ai_studio", "openrouter"):
+                    continue
 
-                    self.last_meta = {
-                        "provider": slot.provider_id,
-                        "model": slot.model,
-                        "latency_ms": latency_ms,
-                        "fallback_used": idx > 0,
-                        **usage,
-                    }
-                    if idx > 0:
-                        self.log_cb(f"[LLM batch fallback ok] {slot_key} ({latency_ms}ms)")
-                    return out, False
+                # Give every model retries on transient 503/504 spikes
+                max_attempts = 3 if idx == 0 else 2
+                for attempt in range(max_attempts):
+                    t0 = time.perf_counter()
+                    try:
+                        raw, usage = await call_provider_chat(provider, api_key, slot, batch_prompt, payload)
+                        latency_ms = int((time.perf_counter() - t0) * 1000)
+                        parsed = extract_json(raw)
+                        dec_map = parsed.get("decisions") if isinstance(parsed.get("decisions"), dict) else parsed
+                        out: dict[str, TradeDecision] = {}
+                        for sym, val in (dec_map or {}).items():
+                            if sym in valid_syms and isinstance(val, dict):
+                                out[sym] = TradeDecision(**val)
+                        if not out:
+                            raise ValueError("Batch JSON returned 0 matching symbols")
 
-                except ProviderHTTPError as e:
-                    if e.status_code in (401, 404):
-                        self.last_errors.append(f"{slot.model}: {e.status_code}")
-                        self._cooldown_until[slot_key] = time.time() + 3600
-                        break
-                    elif e.status_code == 429:
-                        is_daily = any(w in str(e).lower() for w in ("perday", "daily", "rpd"))
-                        cd_sec = 14400 if is_daily else 900
-                        self.last_errors.append(f"{slot.model}: 429({'day' if is_daily else 'min'})")
-                        self._cooldown_until[slot_key] = time.time() + cd_sec
-                        break
-                    elif e.status_code in (500, 502, 503, 504):
+                        self.last_meta = {
+                            "provider": slot.provider_id,
+                            "model": slot.model,
+                            "latency_ms": latency_ms,
+                            "fallback_used": idx > 0 or round_idx > 0,
+                            **usage,
+                        }
+                        if idx > 0 or round_idx > 0:
+                            self.log_cb(f"[LLM batch ok R{round_idx+1}] {slot_key} ({latency_ms}ms)")
+                        return out, False
+
+                    except ProviderHTTPError as e:
+                        if e.status_code in (401, 404):
+                            self.last_errors.append(f"{slot.model}: {e.status_code}")
+                            self._cooldown_until[slot_key] = time.time() + 3600
+                            break
+                        elif e.status_code == 429:
+                            is_daily = any(w in str(e).lower() for w in ("perday", "daily", "rpd"))
+                            cd_sec = 14400 if is_daily else 900
+                            self.last_errors.append(f"{slot.model}: 429({'day' if is_daily else 'min'})")
+                            self._cooldown_until[slot_key] = time.time() + cd_sec
+                            break
+                        elif e.status_code in (500, 502, 503, 504):
+                            if attempt + 1 < max_attempts:
+                                wait_s = 3.0 * (attempt + 1) + random.uniform(0.5, 2.0)
+                                self.log_cb(f"[LLM {e.status_code}] {slot_key} busy -> retry in {wait_s:.1f}s")
+                                await asyncio.sleep(wait_s)
+                                continue
+                            self.last_errors.append(f"{slot.model}: {e.status_code}")
+                            self._cooldown_until[slot_key] = time.time() + 120
+                            transient_keys.append(slot_key)
+                            break
+                        else:
+                            self.last_errors.append(f"{slot.model}: {_one_line(e)}")
+                            break
+                    except (httpx.TimeoutException, asyncio.TimeoutError):
                         if attempt + 1 < max_attempts:
-                            wait_s = 3 * (attempt + 1)
-                            self.log_cb(f"[LLM {e.status_code}] {slot_key} busy -> retry in {wait_s}s")
+                            wait_s = 2.0 + random.uniform(0.5, 1.5)
+                            self.log_cb(f"[LLM timeout] {slot_key} >{slot.timeout_sec}s -> retry in {wait_s:.1f}s")
                             await asyncio.sleep(wait_s)
                             continue
-                        self.last_errors.append(f"{slot.model}: {e.status_code}")
-                        self._cooldown_until[slot_key] = time.time() + 600
+                        self.last_errors.append(f"{slot.model}: timeout>{slot.timeout_sec}s")
+                        self._cooldown_until[slot_key] = time.time() + 120
+                        transient_keys.append(slot_key)
                         break
-                    else:
-                        self.last_errors.append(f"{slot.model}: {_one_line(e)}")
+                    except Exception as e:
+                        self.last_errors.append(f"{slot.model}: {type(e).__name__}: {_one_line(e, 55)}")
                         break
-                except (httpx.TimeoutException, asyncio.TimeoutError) as e:
-                    self.last_errors.append(f"{slot.model}: timeout>{slot.timeout_sec}s")
-                    self._cooldown_until[slot_key] = time.time() + 300
-                    break
-                except Exception as e:
-                    self.last_errors.append(f"{slot.model}: {type(e).__name__}: {_one_line(e, 55)}")
-                    break
+
+            # If at least one model failed purely on transient 503/timeout, pause & run Round 2!
+            if round_idx == 0 and transient_keys:
+                pause_s = 10.0 + random.uniform(1.0, 3.0)
+                self.log_cb(f"[LLM Round-1 503/timeout storm] waiting {pause_s:.1f}s before Round 2...")
+                await asyncio.sleep(pause_s)
+                for k in transient_keys:
+                    self._cooldown_until.pop(k, None)
+            else:
+                break
 
         return {}, True
