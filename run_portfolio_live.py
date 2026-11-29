@@ -352,22 +352,29 @@ async def run_decision_cycle(
         rsi = float(h4.get("rsi14", 50.0))
         px_s = float(pkg["ta_dossier"]["current_price"])
         ema20_s, ema50_s = float(h4["ema20"]), float(h4["ema50"])
-        d1_vs_ema50 = float(d1_ctx["dist_from_ema50_pct"])
         dist_ema20_atr = abs(float(h4.get("dist_from_ema20_atr", 0.0)))
-        near_1d_sup = bool(d1_ctx.get("major_supports")) and float(d1_ctx["major_supports"][0]["dist_atr"]) <= 1.0
-        near_1d_res = bool(d1_ctx.get("major_resistances")) and float(d1_ctx["major_resistances"][0]["dist_atr"]) <= 1.0
-        can_long = ((not (px_s < ema20_s and px_s < ema50_s)) and (d1_vs_ema50 >= -3.5)) or near_1d_sup
-        can_short = ((not (px_s > ema20_s and px_s > ema50_s)) and (d1_vs_ema50 <= 3.5)) or near_1d_res
+        htf_bull = bool(pkg["ta_dossier"].get("htf_4h_context", {}).get("ema20_above_ema50", True))
+        near_1d_sup = bool(d1_ctx.get("major_supports")) and float(d1_ctx["major_supports"][0]["dist_atr"]) <= 1.2
+        near_1d_res = bool(d1_ctx.get("major_resistances")) and float(d1_ctx["major_resistances"][0]["dist_atr"]) <= 1.2
+        near_loc_sup = bool(h4.get("local_supports")) and float(h4["local_supports"][0]["dist_atr"]) <= 1.2
+        near_loc_res = bool(h4.get("local_resistances")) and float(h4["local_resistances"][0]["dist_atr"]) <= 1.2
+        can_long = (px_s >= ema20_s or px_s >= ema50_s or htf_bull or near_1d_sup or near_loc_sup or rsi <= 32.0)
+        can_short = (px_s <= ema20_s or px_s <= ema50_s or (not htf_bull) or near_1d_res or near_loc_res or rsi >= 68.0)
         open_pos = open_positions.get(sym)
+        crypto_both_capped = (
+            sym in broker.CRYPTO_CLUSTER
+            and broker.has_active_crypto_risk("LONG")
+            and broker.has_active_crypto_risk("SHORT")
+        )
 
         if not open_pos and (
             adx < gate.adx_min
             or broker.in_cooldown(sym, now_ms)
             or slots_full
             or heat_full
-            or (sym in broker.CRYPTO_CLUSTER and broker.has_active_crypto_risk())
-            or (rsi > 84.0 or rsi < 16.0)
-            or dist_ema20_atr > 2.8
+            or crypto_both_capped
+            or (rsi > 88.0 or rsi < 12.0)
+            or dist_ema20_atr > 3.5
             or not (can_long or can_short)
         ):
             print(
@@ -402,7 +409,16 @@ async def run_decision_cycle(
                 action_notes.append(f"• {msg}")
                 await send_alert(webhook_url, f"D1 Early Exit: {sym}", msg)
                 continue
-            if (not decisions_only) and (team is not None) and (llm_today < max_daily_llm):
+            pos_view = pkg["ta_dossier"]["portfolio"]["open_position"] or {}
+            unrl_pct = abs(float(pos_view.get("unrealized_pnl_pct", 0.0)))
+            held_h = int((now_ms - open_pos["open_time"]) // 3_600_000)
+            need_open_llm = (
+                float(sc.get("event_risk_0_to_3", 0.0)) >= 1.5
+                or choice == "close_position"
+                or unrl_pct >= 1.2
+                or (held_h > 0 and held_h % 3 == 0)
+            )
+            if need_open_llm and (not decisions_only) and (team is not None) and (llm_today < max_daily_llm):
                 sc_open = dict(sc)
                 if btc_context and sym != "BTCUSDT":
                     sc_open["btc_leader_context"] = btc_context
@@ -433,23 +449,21 @@ async def run_decision_cycle(
 
         if not open_pos and choice in ("open_long", "open_short"):
             if (choice == "open_long" and not can_long) or (choice == "open_short" and not can_short):
-                print(f"  [guard] {sym} {choice} blocked by 4H/1D macro guard", flush=True)
+                print(f"  [guard] {sym} {choice} blocked by intraday guard", flush=True)
                 continue
-            if choice == "open_long" and d1_ctx.get("major_resistances") and float(d1_ctx["major_resistances"][0]["dist_atr"]) < 0.6:
-                print(f"  [1D-SR] {sym} LONG blocked (1D res {d1_ctx['major_resistances'][0]['dist_atr']} ATR)", flush=True)
-                continue
-            if choice == "open_short" and d1_ctx.get("major_supports") and float(d1_ctx["major_supports"][0]["dist_atr"]) < 0.6:
-                print(f"  [1D-SR] {sym} SHORT blocked (1D sup {d1_ctx['major_supports'][0]['dist_atr']} ATR)", flush=True)
+            if sym in broker.CRYPTO_CLUSTER and broker.has_active_crypto_risk("LONG" if choice == "open_long" else "SHORT"):
+                print(f"  [cluster] {sym} {choice} capped by max_crypto_same_side", flush=True)
                 continue
 
-            if conf >= gate.entry_conf_min and s_qual >= min_qual:
+            passes_gate = (conf >= gate.entry_conf_min and s_qual >= min_qual) or (conf >= 0.72 and s_qual >= 0.50)
+            if passes_gate:
                 rank_score = conf * (1.0 + s_qual / 3.0) * (1.0 + min(adx, 50.0) / 50.0)
                 candidates.append((rank_score, sym, pkg, g, adx))
 
     # 3. Escalate best candidates to Senior LLM (in live mode, quota is tiny so vet all passing setups up to daily cap)
     candidates.sort(key=lambda x: x[0], reverse=True)
     llm_new_this_cycle = 0
-    max_new_per_cycle = 2 if exec_interval == "1h" else 4
+    max_new_per_cycle = 3 if exec_interval == "1h" else 4
     for _, sym, pkg, g, adx in candidates:
         sc = dict(g["scorecard"])
         if btc_context and sym != "BTCUSDT":
@@ -480,7 +494,7 @@ async def run_decision_cycle(
                 tp = dec_obj.take_profit
                 conf_int = dec_obj.confidence
                 thesis = f"{m_tag}: {dec_obj.thesis}"
-                high_conv = (not flat_risk) and (conf_int >= 82)
+                high_conv = (not flat_risk) and (conf_int >= 74)
                 tag = f"LLM({m_tag})"
                 if act == "HOLD":
                     print(f"  [{tag} VETO] {sym}: {dec_obj.thesis}", flush=True)
@@ -489,9 +503,9 @@ async def run_decision_cycle(
         if not use_llm:
             is_long = sc["d1_choice"] == "open_long"
             act = "OPEN_LONG" if is_long else "OPEN_SHORT"
-            sl_mult = float(sc.get("sl_atr_mult", STOP_ATR_MAP.get(sc["stop_style"], 2.0)))
+            sl_mult = float(sc.get("sl_atr_mult", STOP_ATR_MAP.get(sc["stop_style"], 1.7)))
             sl_dist = sl_mult * raw_atr
-            rr_mult = 3.2 if adx >= 28.0 else 2.5
+            rr_mult = 2.6 if adx >= 26.0 else 2.0
             sl = live_px - sl_dist if is_long else live_px + sl_dist
             tp = live_px + sl_dist * rr_mult if is_long else live_px - sl_dist * rr_mult
             conf_int = int(sc["d1_conf"] * 100)
@@ -864,10 +878,10 @@ def main():
     p.add_argument("--reset", action="store_true", help="Wipe data/live_portfolio.db and start fresh at starting_balance")
     p.add_argument("--interval-hours", type=int, default=4, help="Decision cadence in hours (default: 4)")
     p.add_argument("--poll-sec", type=int, default=60, help="Watchdog price check interval in seconds (default: 60)")
-    p.add_argument("--spike-pct", type=float, default=0.035, help="Open-position emergency re-eval move threshold (default: 3.5%)")
-    p.add_argument("--max-daily-llm", type=int, default=24, help="Safety cap on Senior LLM calls per UTC day")
+    p.add_argument("--spike-pct", type=float, default=0.025, help="Open-position emergency re-eval move threshold (default: 2.5%)")
+    p.add_argument("--max-daily-llm", type=int, default=60, help="Safety cap on Senior LLM calls per UTC day")
     p.add_argument("--decisions-only", action="store_true", help="Run Decision-1 only (no Senior LLM)")
-    p.add_argument("--flat-risk", action="store_true", default=True, help="Keep risk flat at 2% (disables 3% high-conv bump)")
+    p.add_argument("--flat-risk", action="store_true", default=False, help="Keep risk flat (disables high-conv 4.5% bump)")
     p.add_argument("--webhook-url", default="", help="Optional Discord or Slack webhook URL for trade alerts")
     p.add_argument("--ci-tick", action="store_true", help="Stateless one-shot mode for GitHub Actions cron")
     p.add_argument("--force", action="store_true", help="Force 4H decision pass even if same bucket (with --ci-tick)")

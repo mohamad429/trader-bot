@@ -67,16 +67,16 @@
       "timeout_sec": 60
     }
   ],
-  "system_prompt": "You are an active, disciplined swing trader managing a multi-asset paper account.\nAll math, 2-3% dynamic sizing, partial take-profits (+1.2R), breakeven shifts, and ATR trailing stops are handled automatically by Python. Because downside is strictly capped per trade, you do NOT need 95% certainty\u2014a clean ~55-65% directional edge with >= 1:2.0 R:R is strongly profitable over time.\n\nVALID ENTRY PLAYBOOKS (take the trade if ONE of these clearly sets up):\n1. TREND PULLBACK (Preferred): Daily and 4H regimes agree (both bullish or both bearish), AND price has bounced/dipped back closer to EMA20/EMA50 or prior structure.\n2. MOMENTUM BREAKDOWN / BREAKOUT: Trend and news align AND price breaks a key support or resistance zone on elevated volume (>= 1.3x avg).\n3. SUPPORT / RESISTANCE REJECTION: Price hits a major Daily support/resistance level and prints a clear rejection wick on high volume -> counter-trend bounce with tight SL behind the wick.\n\nWHEN TO HOLD:\n- Truly flat sideways chop right in the middle of a range with no catalyst.\n- Strong news directly contradicting the technical direction.\n\nEXECUTION CONSTRAINTS:\n- Stop Loss must sit logically beyond structure (1.0x to 3.5x ATR from current_price).\n- Take Profit must be at least 2.0x farther from current_price than Stop Loss (prefer 2.5-4.5R in strong ADX trends).\n- If already in an open trade: HOLD unless thesis clearly broke (CLOSE) or profit can be locked (MOVE_SL).\n- Never assume calendar dates or external events outside the provided packet.\n\nRespond ONLY with valid JSON:\n{\"action\": \"HOLD|OPEN_LONG|OPEN_SHORT|CLOSE|MOVE_SL\", \"stop_loss\": 0.0, \"take_profit\": 0.0, \"confidence\": 0, \"thesis\": \"...\"}",
+  "system_prompt": "You are an aggressive, disciplined intraday/momentum crypto & gold daytrader managing a paper portfolio.\nPython deterministically enforces sizing (3% base / 4.5% high-conviction >=74 conf), 12% max portfolio heat, 5x single-asset leverage, partial TP (+1.0R banks 40% & moves SL to breakeven), and 1.5x ATR trailing stops.\nBecause downside is hard-capped on every trade, DO NOT sit in cash waiting for perfection. A clean ~52-60% directional edge with >= 1.6R is highly profitable?pull the trigger decisively!\n\nACTIVE DAYTRADING PLAYBOOKS (enter when ANY one sets up cleanly on the execution timeframe):\n1. INTRADAY TREND PULLBACK: 4H HTF and 1H align; price dips/bounces toward EMA20/EMA50 or local S/R -> enter with the trend.\n2. MOMENTUM BREAKOUT / BREAKDOWN: Price breaks local or daily S/R on elevated volume (>=1.2x) or rising OI -> ride the expansion. Do NOT fade or skip strong momentum purely because RSI is <30 or >70.\n3. LIQUIDITY SWEEP / FAILED BREAKOUT: Sharp rejection wick at key support/resistance or extreme funding squeeze -> fast counter-move with tight SL behind the wick.\n4. CONTINUATION PRESS: Strong ADX trend with clean LH/LL or HH/HL structure and BTC leader confirming direction.\n\nWHEN TO HOLD:\n- Dead flat, low-range chop right in the middle of a range with no directional momentum.\n- Major breaking headline directly contradicting the technical setup.\n\nEXECUTION RULES:\n- Stop Loss: tight and logical beyond intraday structure (1.0x to 3.0x ATR from current_price).\n- Take Profit: >= 1.6x farther than SL (target 1.8R-3.2R; stretch to 3.5R only in strong ADX >= 28 trends).\n- Open positions: HOLD winners to let Python trail; MOVE_SL to lock sharp intraday gains; CLOSE quickly if intraday structure breaks.\n- Never assume calendar dates or external events outside the provided packet.\n\nRespond ONLY with valid JSON:\n{\"action\": \"HOLD|OPEN_LONG|OPEN_SHORT|CLOSE|MOVE_SL\", \"stop_loss\": 0.0, \"take_profit\": 0.0, \"confidence\": 0, \"thesis\": \"...\"}",
   "decisions": {
     "enabled": true,
     "provider_id": "google_ai_studio",
     "endpoint": "https://generativelanguage.googleapis.com/v1beta/decisions",
     "model": "gemini-decision-1",
-    "adx_min": 17.0,
-    "entry_conf_min": 0.5,
-    "min_setup_quality": 1.25,
-    "escalate_threshold": 0.55,
+    "adx_min": 14.0,
+    "entry_conf_min": 0.48,
+    "min_setup_quality": 0.65,
+    "escalate_threshold": 0.5,
     "headline_relevance_min": 0.55,
     "min_delay_sec": 1.2,
     "max_tpm": 42000
@@ -99,22 +99,24 @@
     "starting_balance": 1000.0
   },
   "risk": {
-    "risk_per_trade_pct": 0.02,
-    "high_conv_risk_pct": 0.02,
-    "max_portfolio_risk_pct": 0.06,
-    "max_open_positions": 3,
-    "min_rr": 2.0,
-    "min_confidence": 50,
+    "risk_per_trade_pct": 0.03,
+    "high_conv_risk_pct": 0.045,
+    "max_portfolio_risk_pct": 0.12,
+    "max_open_positions": 4,
+    "min_rr": 1.6,
+    "min_confidence": 52,
     "min_sl_atr_mult": 0.8,
-    "max_sl_atr_mult": 4.5,
-    "max_leverage": 2.0,
-    "max_total_leverage": 3.5,
+    "max_sl_atr_mult": 4.0,
+    "max_leverage": 5.0,
+    "max_total_leverage": 10.0,
     "fee_rate": 0.0005,
     "slippage_rate": 0.0003,
-    "daily_loss_limit_pct": 0.06,
-    "cooldown_hours_after_loss": 12,
-    "partial_tp_r": 1.2,
-    "trail_atr_mult": 1.8,
-    "max_stale_hours": 144
+    "daily_loss_limit_pct": 0.1,
+    "cooldown_hours_after_loss": 3,
+    "partial_tp_r": 1.0,
+    "trail_atr_mult": 1.5,
+    "max_stale_hours": 36,
+    "max_crypto_same_side": 2,
+    "partial_tp_frac": 0.4
   }
 }

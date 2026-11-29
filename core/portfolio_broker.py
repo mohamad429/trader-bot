@@ -108,13 +108,19 @@ class PortfolioBroker:
             total += risk
         return total
 
-    def has_active_crypto_risk(self, side: Optional[str] = None) -> bool:
-        """True if a correlated crypto trade is already open and NOT yet risk-free (breakeven)."""
+    def active_crypto_risk_count(self, side: Optional[str] = None) -> int:
+        """Count of correlated crypto trades open and NOT yet risk-free (breakeven)."""
+        n = 0
         for sym, pos in self.get_open_positions().items():
             if sym in self.CRYPTO_CLUSTER and not pos["partial_taken"]:
                 if side is None or pos["side"] == side:
-                    return True
-        return False
+                    n += 1
+        return n
+
+    def has_active_crypto_risk(self, side: Optional[str] = None) -> bool:
+        """True if correlated crypto exposure hits max_crypto_same_side (default 2)."""
+        cap = int(self.cfg.get("max_crypto_same_side", 2))
+        return self.active_crypto_risk_count(side) >= cap
 
     def current_total_notional(self, mark_prices: dict[str, float]) -> float:
         return sum(
@@ -175,9 +181,9 @@ class PortfolioBroker:
         if sl_atr < self.cfg["min_sl_atr_mult"] or sl_atr > self.cfg["max_sl_atr_mult"]:
             return False, f"REJECT: SL {sl_atr:.2f} ATR outside bounds"
 
-        # Fee-to-stop sanity gate: skip tiny-volatility setups where fees eat >18% of 1R
+        # Fee-to-stop sanity gate: allow tight 1H stops while blocking fee-eaten micro-scalps (>35% of 1R)
         rt_friction_pct = 2.0 * (self.cfg["fee_rate"] + self.cfg["slippage_rate"])
-        if (sl_dist / price) < (rt_friction_pct / 0.18):
+        if (sl_dist / price) < (rt_friction_pct / 0.35):
             return False, f"REJECT: SL {(sl_dist / price) * 100:.2f}% too small vs fees ({rt_friction_pct * 100:.2f}%)"
 
         # Only explicit Senior LLM high_conviction gets 3% risk; D1-only stays at standard risk_per_trade_pct
@@ -285,7 +291,7 @@ class PortfolioBroker:
         partial_lvl = pos["entry_price"] + self.cfg["partial_tp_r"] * r_dist if side == "LONG" else pos["entry_price"] - self.cfg["partial_tp_r"] * r_dist
         if not pos["partial_taken"]:
             if (side == "LONG" and bar_high >= partial_lvl) or (side == "SHORT" and bar_low <= partial_lvl):
-                part_frac = float(self.cfg.get("partial_tp_frac", 0.50))
+                part_frac = float(self.cfg.get("partial_tp_frac", 0.40))
                 part_qty = pos["qty"] * part_frac
                 fee = partial_lvl * part_qty * self.cfg["fee_rate"]
                 part_pnl = (partial_lvl - pos["entry_price"]) * part_qty * mult - fee

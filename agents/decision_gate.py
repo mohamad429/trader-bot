@@ -11,7 +11,7 @@ from typing import Callable, Optional
 import requests
 
 # Wider stops so 4H noise doesn't constantly wick out trades
-STOP_ATR_MAP = {"tight": 1.6, "normal": 2.0, "wide": 2.6}
+STOP_ATR_MAP = {"tight": 1.3, "normal": 1.7, "wide": 2.2}
 CACHE_DB = Path("data/d1_cache.sqlite")
 
 
@@ -243,37 +243,36 @@ class GeminiDecisionGate:
                 "trade_action": {
                     "type": "choice",
                     "instructions": (
-                        "Pick the best swing trading action right now using trend_phase and the 1D/4H ATR metrics. "
-                        "PULLBACK_IN_UPTREND or CONTINUATION_UPTREND favors open_long; BOUNCE_IN_DOWNTREND or "
-                        "CONTINUATION_DOWNTREND favors open_short. IMPORTANT: (1) A 1-3 bar green bounce inside a "
-                        "downtrend (or red dip inside an uptrend) is a textbook pullback entry, NOT mixed structure; "
-                        "(2) Strong ADX trends stay near 30-bar range extremes and stay oversold/overbought for days, "
-                        "so do NOT skip trend continuations purely due to low/high RSI or range position. "
-                        "Choose hold only in MIXED_OR_TRANSITION, OVEREXTENDED, or flat sideways chop."
+                        "Pick the best active daytrading action right now using trend_phase, structure, and ATR metrics. "
+                        "PULLBACK_IN_UPTREND, CONTINUATION_UPTREND, or UPTREND_DRIFT favors open_long; "
+                        "BOUNCE_IN_DOWNTREND, CONTINUATION_DOWNTREND, or DOWNTREND_DRIFT favors open_short. "
+                        "Also trigger open_long/open_short on clean high-volume breakouts or sharp S/R rejection wicks. "
+                        "Do NOT skip strong trends due to high/low RSI or range position. "
+                        "Choose hold ONLY in dead sideways chop or extreme exhaustion."
                     ),
                     "criteria": {
-                        "open_long": "PULLBACK_IN_UPTREND or CONTINUATION_UPTREND with aligned 1D/4H bullish momentum.",
-                        "open_short": "BOUNCE_IN_DOWNTREND or CONTINUATION_DOWNTREND with aligned 1D/4H bearish momentum.",
-                        "hold": "MIXED_OR_TRANSITION, OVEREXTENDED, flat chop, or strong adverse structure.",
+                        "open_long": "Bullish pullback, momentum breakout, or strong support rejection wick.",
+                        "open_short": "Bearish bounce-to-EMA, momentum breakdown, or strong resistance rejection wick.",
+                        "hold": "Dead sideways mid-range chop with no directional edge.",
                     },
                 },
                 "setup_quality": {
                     "type": "score",
-                    "instructions": "Strictly rate entry location, trend alignment, and R:R room right now.",
+                    "instructions": "Rate intraday tradeability (momentum, entry timing, and R:R room). Use the full 0-3 scale.",
                     "criteria": [
-                        "0 - Poor: choppy, counter-trend, overextended, or right into S/R.",
-                        "1 - Fair: right direction but mediocre entry location or weak confirmation.",
-                        "2 - Good: clean trend-aligned pullback to EMA20/50 or volume breakout with room to run.",
-                        "3 - A+: textbook 1D+4H alignment, clean HH/HL or LH/LL structure, ideal EMA pullback + rejection/volume confirmation.",
+                        "0 - Dead chop or direct exhaustion against momentum.",
+                        "1 - Tradable directional edge or momentum press with decent room.",
+                        "2 - Clean trend pullback to EMA20/50, breakout, or rejection wick with clear R:R.",
+                        "3 - High-conviction multi-timeframe alignment with volume/structure confirmation.",
                     ],
                 },
                 "stop_distance": {
                     "type": "choice",
-                    "instructions": "Appropriate stop width based on volatility and nearby structure.",
+                    "instructions": "Appropriate intraday stop width based on volatility and nearby structure.",
                     "criteria": {
-                        "tight": "Clean nearby swing structure (1.6x ATR).",
-                        "normal": "Standard swing stop (2.0x ATR).",
-                        "wide": "High volatility / wide structure (2.6x ATR).",
+                        "tight": "Clean nearby intraday swing/wick structure (1.3x ATR).",
+                        "normal": "Standard intraday stop (1.7x ATR).",
+                        "wide": "High volatility / wide structure (2.2x ATR).",
                     },
                 },
             }
@@ -339,22 +338,25 @@ class GeminiDecisionGate:
         else:
             trend_aligned = 0.0
 
-        # Structure-aware stop distance: snap behind nearby 4H S/R if reasonable, else ATR map
-        base_mult = STOP_ATR_MAP.get(stop_key, 2.0)
+        # Structure-aware stop distance: snap behind nearby S/R if reasonable, else intraday ATR map
+        base_mult = STOP_ATR_MAP.get(stop_key, 1.7)
         if act_choice == "open_long" and h4.get("local_supports"):
-            d_atr = float(h4["local_supports"][0]["dist_atr"]) + 0.35
-            sl_mult = max(1.6, min(2.8, d_atr)) if 0.8 <= d_atr <= 3.2 else base_mult
+            d_atr = float(h4["local_supports"][0]["dist_atr"]) + 0.25
+            sl_mult = max(1.2, min(2.4, d_atr)) if 0.6 <= d_atr <= 2.8 else base_mult
         elif act_choice == "open_short" and h4.get("local_resistances"):
-            d_atr = float(h4["local_resistances"][0]["dist_atr"]) + 0.35
-            sl_mult = max(1.6, min(2.8, d_atr)) if 0.8 <= d_atr <= 3.2 else base_mult
+            d_atr = float(h4["local_resistances"][0]["dist_atr"]) + 0.25
+            sl_mult = max(1.2, min(2.4, d_atr)) if 0.6 <= d_atr <= 2.8 else base_mult
         else:
             sl_mult = base_mult
 
         sl_dist = sl_mult * raw_atr
-        rr_mult = 3.2 if adx >= 28.0 else 2.5
+        rr_mult = 2.6 if adx >= 26.0 else 2.0
 
-        # Real multi-question confluence: require BOTH confidence AND setup_quality!
-        passes_confluence = (act_conf >= self.entry_conf_min) and (setup_quality >= self.min_setup_quality)
+        # Confluence gate: pass on conf+quality OR high-confidence directional conviction
+        passes_confluence = (
+            (act_conf >= self.entry_conf_min and setup_quality >= self.min_setup_quality)
+            or (act_conf >= 0.72 and setup_quality >= 0.50)
+        )
 
         standalone = {
             "action": "HOLD", "stop_loss": 0.0, "take_profit": 0.0,

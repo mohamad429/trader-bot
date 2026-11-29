@@ -61,10 +61,10 @@ class DecisionGateConfig(BaseModel):
     provider_id: str = "google_ai_studio"
     endpoint: str = "https://generativelanguage.googleapis.com/v1beta/decisions"
     model: str = "gemini-decision-1"
-    adx_min: float = 22.0
-    entry_conf_min: float = 0.52
-    min_setup_quality: float = 1.35
-    escalate_threshold: float = 0.58
+    adx_min: float = 14.0
+    entry_conf_min: float = 0.48
+    min_setup_quality: float = 0.65
+    escalate_threshold: float = 0.50
     headline_relevance_min: float = 0.55
     min_delay_sec: float = 1.2
     max_tpm: int = 42000
@@ -76,23 +76,25 @@ class MarketConfig(BaseModel):
 
 
 class RiskConfig(BaseModel):
-    risk_per_trade_pct: float = 0.02
-    high_conv_risk_pct: float = 0.03
-    max_portfolio_risk_pct: float = 0.06
-    max_open_positions: int = 3
-    min_rr: float = 2.0
-    min_confidence: int = 58
+    risk_per_trade_pct: float = 0.03
+    high_conv_risk_pct: float = 0.045
+    max_portfolio_risk_pct: float = 0.12
+    max_open_positions: int = 4
+    max_crypto_same_side: int = 2
+    min_rr: float = 1.6
+    min_confidence: int = 52
     min_sl_atr_mult: float = 0.8
-    max_sl_atr_mult: float = 4.5
-    max_leverage: float = 2.0
-    max_total_leverage: float = 3.5
-    fee_rate: float = 0.001
-    slippage_rate: float = 0.0005
-    daily_loss_limit_pct: float = 0.06
-    cooldown_hours_after_loss: int = 12
-    partial_tp_r: float = 1.2
-    trail_atr_mult: float = 1.8
-    max_stale_hours: int = 96
+    max_sl_atr_mult: float = 4.0
+    max_leverage: float = 5.0
+    max_total_leverage: float = 10.0
+    fee_rate: float = 0.0005
+    slippage_rate: float = 0.0003
+    daily_loss_limit_pct: float = 0.10
+    cooldown_hours_after_loss: int = 3
+    partial_tp_r: float = 1.0
+    partial_tp_frac: float = 0.40
+    trail_atr_mult: float = 1.5
+    max_stale_hours: int = 36
 
 
 class AppConfig(BaseModel):

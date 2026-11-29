@@ -267,6 +267,7 @@ def build_trader_dossier(
             "unrealized_pnl_pct": round(pnl_pct, 2),
             "partial_taken": bool(open_position["partial_taken"]),
             "bars_held_4h": round((sim_now_ms - open_position["open_time"]) / (4 * 3600_000), 1),
+            "hours_held": round((sim_now_ms - open_position["open_time"]) / 3600_000, 1),
         }
 
     recent_summary = [
@@ -285,30 +286,36 @@ def build_trader_dossier(
     rng30_hi = float(df_4h["high"].tail(30).max())
     pos_in_rng = round((raw_price - rng30_lo) / max(rng30_hi - rng30_lo, 1e-9) * 100.0, 1)
 
+    htf4_last = df_htf4.iloc[-1] if len(df_htf4) else last_4h
     d1_vs50_pct = (float(last_1d["close"]) - float(last_1d["ema50"])) / max(float(last_1d["ema50"]), 1e-9) * 100.0
     h4_e20_gt_e50 = bool(last_4h["ema20"] > last_4h["ema50"])
     h4_d20_atr = (float(last_4h["close"]) - float(last_4h["ema20"])) / raw_atr_4h
     h4_adx = float(last_4h["adx14"])
-    if abs(h4_d20_atr) > 2.4:
+    if exec_interval != "4h":
+        htf_bull = bool(htf4_last["ema20"] >= htf4_last["ema50"] or htf4_last["close"] >= htf4_last["ema50"])
+        htf_bear = bool(htf4_last["ema20"] <= htf4_last["ema50"] or htf4_last["close"] <= htf4_last["ema50"])
+    else:
+        htf_bull = d1_vs50_pct >= -1.0
+        htf_bear = d1_vs50_pct <= 1.0
+
+    if abs(h4_d20_atr) > 3.2:
         trend_phase = "OVEREXTENDED"
-    elif d1_vs50_pct >= -0.5 and h4_e20_gt_e50:
-        if -1.0 <= h4_d20_atr <= 0.6:
+    elif htf_bull and h4_e20_gt_e50:
+        if -1.2 <= h4_d20_atr <= 0.7:
             trend_phase = "PULLBACK_IN_UPTREND"
-        elif h4_d20_atr > 0.6 and h4_adx >= 24.0:
+        elif h4_d20_atr > 0.7 and h4_adx >= 18.0:
             trend_phase = "CONTINUATION_UPTREND"
         else:
             trend_phase = "UPTREND_DRIFT"
-    elif d1_vs50_pct <= 0.5 and (not h4_e20_gt_e50):
-        if -0.6 <= h4_d20_atr <= 1.0:
+    elif htf_bear and (not h4_e20_gt_e50):
+        if -0.7 <= h4_d20_atr <= 1.2:
             trend_phase = "BOUNCE_IN_DOWNTREND"
-        elif h4_d20_atr < -0.6 and h4_adx >= 24.0:
+        elif h4_d20_atr < -0.7 and h4_adx >= 18.0:
             trend_phase = "CONTINUATION_DOWNTREND"
         else:
             trend_phase = "DOWNTREND_DRIFT"
     else:
         trend_phase = "MIXED_OR_TRANSITION"
-
-    htf4_last = df_htf4.iloc[-1] if len(df_htf4) else last_4h
     ta_dossier = {
         "asset": "ASSET_A" if anonymize else symbol,
         "exec_timeframe": exec_interval,
