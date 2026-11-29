@@ -117,8 +117,10 @@ async def call_provider_chat(
                 "generationConfig": gen_cfg,
             }
             resp = await client.post(url, headers=headers, json=body, timeout=slot.timeout_sec)
-            if resp.status_code == 400 and any(w in resp.text.lower() for w in ("system", "json", "mime")):
+            if resp.status_code == 400 and any(w in resp.text.lower() for w in ("system", "json", "mime", "temperature")):
                 gen_cfg.pop("responseMimeType", None)
+                if "temperature" in resp.text.lower():
+                    gen_cfg.pop("temperature", None)
                 body = {
                     "contents": [{"role": "user", "parts": [{"text": f"{system_prompt}\n\n{user_payload}"}]}],
                     "generationConfig": gen_cfg,
@@ -258,6 +260,7 @@ class LLMRouter:
         self.log_cb = log_cb or (lambda m: print(m, flush=True))
         self._cooldown_until: dict[str, float] = {}
         self.last_meta: dict = {}
+        self.last_errors: list[str] = []
 
     async def decide(
         self,
@@ -273,11 +276,13 @@ class LLMRouter:
         payload = json.dumps(packet, separators=(",", ":"))
 
         last_err: Optional[Exception] = None
+        self.last_errors = []
         now = time.monotonic()
 
         for idx, slot in enumerate(self.cfg.model_chain):
             slot_key = f"{slot.provider_id}:{slot.model}"
             if now < self._cooldown_until.get(slot_key, 0.0):
+                self.last_errors.append(f"{slot.model}: cooldown")
                 continue
 
             provider = self.cfg.get_provider(slot.provider_id)
@@ -309,6 +314,7 @@ class LLMRouter:
 
             except ProviderHTTPError as e:
                 last_err = e
+                self.last_errors.append(f"{slot.model}: {str(e)[:90]}")
                 if e.status_code == 401:
                     self.log_cb(f"[LLM 401 Auth] {slot_key}: check API key / auth header")
                     self._cooldown_until[slot_key] = now + 3600
@@ -322,10 +328,12 @@ class LLMRouter:
                     self.log_cb(f"[LLM err] {slot_key}: {str(e)[:140]}")
             except (httpx.TimeoutException, asyncio.TimeoutError) as e:
                 last_err = e
+                self.last_errors.append(f"{slot.model}: timeout>{slot.timeout_sec}s")
                 self.log_cb(f"[LLM timeout] {slot_key} >{slot.timeout_sec}s -> cooling down 60s")
                 self._cooldown_until[slot_key] = now + 60
             except Exception as e:
                 last_err = e
+                self.last_errors.append(f"{slot.model}: {type(e).__name__}: {str(e)[:70]}")
                 self.log_cb(f"[LLM {type(e).__name__}] {slot_key}: {str(e)[:140]}")
 
         return (

@@ -58,7 +58,7 @@
       "provider_id": "google_ai_studio",
       "model": "gemini-4-hydrogen",
       "temperature": 0.2,
-      "timeout_sec": 60
+      "timeout_sec": 45
     },
     {
       "provider_id": "google_ai_studio",

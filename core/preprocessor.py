@@ -96,8 +96,14 @@ def _find_levels(df: pd.DataFrame, current_price: float, window: int = 3) -> tup
     return cluster(supports), cluster(resistances)
 
 
+def _px_dec(ref_px: float) -> int:
+    p = abs(ref_px)
+    return 2 if p >= 100.0 else (4 if p >= 1.0 else 5)
+
+
 def _describe_candle(row: pd.Series, vol_avg: float, scale: float) -> str:
     o, h, l, c = row["open"] * scale, row["high"] * scale, row["low"] * scale, row["close"] * scale
+    d = _px_dec(c)
     rng = max(h - l, 1e-9)
     body = abs(c - o)
     upper_wick = (h - max(o, c)) / rng
@@ -114,7 +120,7 @@ def _describe_candle(row: pd.Series, vol_avg: float, scale: float) -> str:
     if vol_ratio > 1.6:
         tags.append(f"high_vol({vol_ratio:.1f}x)")
     tag_str = f" [{', '.join(tags)}]" if tags else ""
-    return f"{direction} O={o:.2f} H={h:.2f} L={l:.2f} C={c:.2f} vol={vol_ratio:.2f}x{tag_str}"
+    return f"{direction} O={o:.{d}f} H={h:.{d}f} L={l:.{d}f} C={c:.{d}f} vol={vol_ratio:.2f}x{tag_str}"
 
 
 def _describe_candle_atr(row: pd.Series, prev_row: Optional[pd.Series], vol_avg: float, atr: float) -> str:
@@ -187,6 +193,8 @@ def build_trader_dossier(
     s = price_scale
     price = raw_price * s
     atr = raw_atr * s
+    px_d = _px_dec(price)
+    atr_d = max(px_d, 4)
 
     def trend_label(row):
         if row["close"] > row["ema50"] > row["ema200"]:
@@ -203,7 +211,7 @@ def build_trader_dossier(
     def fmt_levels(levels):
         return [
             {
-                "price": round(lv * s, 2),
+                "price": round(lv * s, px_d),
                 "dist_pct": round((lv - raw_price) / raw_price * 100, 2),
                 "dist_atr": round(abs(lv - raw_price) / max(raw_atr, 1e-9), 2),
             }
@@ -261,9 +269,9 @@ def build_trader_dossier(
         pnl_pct = ((raw_price - open_position["entry_price"]) / open_position["entry_price"] * 100) * (1 if side == "LONG" else -1)
         pos_view = {
             "side": side,
-            "entry_price": round(entry_s, 2),
-            "stop_loss": round(open_position["stop_loss"] * s, 2),
-            "take_profit": round(open_position["take_profit"] * s, 2),
+            "entry_price": round(entry_s, px_d),
+            "stop_loss": round(open_position["stop_loss"] * s, px_d),
+            "take_profit": round(open_position["take_profit"] * s, px_d),
             "unrealized_pnl_pct": round(pnl_pct, 2),
             "partial_taken": bool(open_position["partial_taken"]),
             "bars_held_4h": round((sim_now_ms - open_position["open_time"]) / (4 * 3600_000), 1),
@@ -325,8 +333,8 @@ def build_trader_dossier(
             "adx14": round(float(htf4_last["adx14"]), 1),
             "rsi14": round(float(htf4_last["rsi14"]), 1),
         },
-        "current_price": round(price, 2),
-        "atr_4h": round(atr, 2),
+        "current_price": round(price, px_d),
+        "atr_4h": round(atr, atr_d),
         "atr_4h_pct": round(raw_atr / raw_price * 100, 2),
         "daily_context": {
             "regime": trend_label(last_1d),
@@ -343,12 +351,12 @@ def build_trader_dossier(
             "regime": trend_label(last_4h),
             "trend_phase": trend_phase,
             "structure": _detect_structure(df_4h.tail(40)),
-            "ema20": round(float(last_4h["ema20"]) * s, 2),
+            "ema20": round(float(last_4h["ema20"]) * s, px_d),
             "ema20_above_ema50": bool(last_4h["ema20"] > last_4h["ema50"]),
             "ema20_vs_ema50_atr": round((last_4h["ema20"] - last_4h["ema50"]) / raw_atr_4h, 2),
             "dist_from_ema20_pct": round((last_4h["close"] - last_4h["ema20"]) / last_4h["ema20"] * 100, 2),
             "dist_from_ema20_atr": round((last_4h["close"] - last_4h["ema20"]) / raw_atr_4h, 2),
-            "ema50": round(float(last_4h["ema50"]) * s, 2),
+            "ema50": round(float(last_4h["ema50"]) * s, px_d),
             "dist_from_ema50_atr": round((last_4h["close"] - last_4h["ema50"]) / raw_atr_4h, 2),
             "ema20_slope_3bars_atr": round((last_4h["ema20"] - df_4h["ema20"].iloc[-4]) / raw_atr_4h, 2),
             "ret_24h_atr": round((last_4h["close"] - df_4h["close"].iloc[-7]) / raw_atr_4h, 2),
@@ -356,8 +364,8 @@ def build_trader_dossier(
             "rsi_slope_3bars": round(float(last_4h["rsi14"] - df_4h["rsi14"].iloc[-4]), 1),
             "local_supports": fmt_levels(sup_4h),
             "local_resistances": fmt_levels(res_4h),
-            "range_30bars_low": round(rng30_lo * s, 2),
-            "range_30bars_high": round(rng30_hi * s, 2),
+            "range_30bars_low": round(rng30_lo * s, px_d),
+            "range_30bars_high": round(rng30_hi * s, px_d),
             "pos_in_30bar_range_pct": pos_in_rng,
             "last_6_closed_candles": last_6,
             "last_4_candles_atr": last_4_atr,

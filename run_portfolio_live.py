@@ -252,6 +252,7 @@ async def run_decision_cycle(
     flat_risk: bool,
     webhook_url: str,
     exec_interval: str = "4h",
+    skip_kline_refresh: bool = False,
 ):
     # Hot-reload app_config.json every cycle so UI model/risk edits apply live!
     app_cfg = load_config()
@@ -267,15 +268,22 @@ async def run_decision_cycle(
         set_state(broker, "llm_calls_today", "0")
     llm_today = int(get_state(broker, "llm_calls_today", "0"))
 
-    # 1. Refresh closed 1d & 4h candles + live RSS headlines
-    for sym in symbols:
-        try:
-            await refresh_closed_klines(client, mconn, sym, "1d", 5, now_ms)
-            await refresh_closed_klines(client, mconn, sym, "4h", 12, now_ms)
+    # 1. Refresh closed 1d & 4h candles (parallel) + live RSS headlines
+    if not skip_kline_refresh:
+        sem = asyncio.Semaphore(8)
+        async def _rf(s, iv, lim):
+            async with sem:
+                try:
+                    await refresh_closed_klines(client, mconn, s, iv, lim, now_ms)
+                except Exception as e:
+                    print(f"  [kline warn] {s} {iv}: {e}", flush=True)
+        jobs = []
+        for sym in symbols:
+            jobs.append(_rf(sym, "1d", 5))
+            jobs.append(_rf(sym, "4h", 12))
             if exec_interval != "4h":
-                await refresh_closed_klines(client, mconn, sym, exec_interval, 24, now_ms)
-        except Exception as e:
-            print(f"  [kline warn] {sym}: {e}", flush=True)
+                jobs.append(_rf(sym, exec_interval, 24))
+        await asyncio.gather(*jobs)
 
     try:
         rss_n = await asyncio.to_thread(_fetch_rss_threadsafe)
@@ -465,7 +473,12 @@ async def run_decision_cycle(
     llm_new_this_cycle = 0
     max_new_per_cycle = 3 if exec_interval == "1h" else 4
     for _, sym, pkg, g, adx in candidates:
+        if len(broker.get_open_positions()) >= max_open_pos:
+            break
         sc = dict(g["scorecard"])
+        cand_side = "LONG" if sc["d1_choice"] == "open_long" else "SHORT"
+        if sym in broker.CRYPTO_CLUSTER and broker.has_active_crypto_risk(cand_side):
+            continue
         if btc_context and sym != "BTCUSDT":
             sc["btc_leader_context"] = btc_context
         fut = await fetch_futures_context(client, sym)
@@ -498,7 +511,8 @@ async def run_decision_cycle(
                 tag = f"LLM({m_tag})"
                 if act == "HOLD":
                     print(f"  [{tag} VETO] {sym}: {dec_obj.thesis}", flush=True)
-                llm_notes.append(f"• {sym} [NEW] ({m_tag}): {act} ({conf_int}%) — {dec_obj.thesis[:220]}")
+                fb_note = f" [fb: {'; '.join(team.last_errors)[:120]}]" if getattr(team, "last_errors", None) else ""
+                llm_notes.append(f"• {sym} [NEW] ({m_tag}{fb_note}): {act} ({conf_int}%) — {dec_obj.thesis[:200]}")
 
         if not use_llm:
             is_long = sc["d1_choice"] == "open_long"
@@ -774,14 +788,30 @@ async def run_ci_tick(args):
         prices = await fetch_live_prices(client, symbols)
         last_atrs: dict[str, float] = {}
 
-        # Fast cloud bootstrap (~2s total): fetch 260 1d + 220 4h + 150 5m finalized closed bars
+        # Fast parallel cloud bootstrap: on watchdog ticks, only fetch open positions!
+        cur_bucket = now_ms // interval_ms
+        is_scan = args.force or (cur_bucket != last_bucket)
+        open_syms = list(broker.get_open_positions().keys())
         exec_iv = "1h" if args.interval_hours == 1 else "4h"
-        for sym in symbols:
-            await refresh_closed_klines(client, mconn, sym, "1d", 260, now_ms)
-            await refresh_closed_klines(client, mconn, sym, "4h", 220, now_ms)
+        fetch_syms = symbols if is_scan else open_syms
+
+        sem = asyncio.Semaphore(8)
+        async def _boot_rf(s, iv, lim):
+            async with sem:
+                await refresh_closed_klines(client, mconn, s, iv, lim, now_ms)
+
+        boot_jobs = []
+        for sym in fetch_syms:
+            boot_jobs.append(_boot_rf(sym, "1d", 260))
+            boot_jobs.append(_boot_rf(sym, "4h", 220))
             if exec_iv != "4h":
-                await refresh_closed_klines(client, mconn, sym, exec_iv, 220, now_ms)
-            await refresh_closed_klines(client, mconn, sym, "5m", 150, now_ms)
+                boot_jobs.append(_boot_rf(sym, exec_iv, 220))
+        for sym in open_syms:
+            boot_jobs.append(_boot_rf(sym, "5m", 150))
+        if boot_jobs:
+            await asyncio.gather(*boot_jobs)
+
+        for sym in fetch_syms:
             try:
                 pkg = build_trader_dossier(
                     mconn, sym, now_ms, broker.get_open_position(sym),
@@ -828,9 +858,8 @@ async def run_ci_tick(args):
 
         set_state(broker, "last_watchdog_ms", str(now_ms))
 
-        # 2. Run 4H decision cycle (D1 + Google AI Studio Hydrogen)
-        cur_bucket = now_ms // interval_ms
-        if args.force or cur_bucket != last_bucket:
+        # 2. Run decision cycle (D1 + Senior LLM)
+        if is_scan:
             cycle_summary = await run_decision_cycle(
                 client, mconn, broker, prices, last_atrs, now_ms,
                 reason=f"CI_{args.interval_hours}H",
@@ -839,6 +868,7 @@ async def run_ci_tick(args):
                 flat_risk=args.flat_risk,
                 webhook_url=webhook_url,
                 exec_interval=exec_iv,
+                skip_kline_refresh=True,
             )
             set_state(broker, "last_eval_bucket", str(cur_bucket))
             summary_title = f"TraderBot {args.interval_hours}H Scan ({fmt_ts(now_ms)})"
