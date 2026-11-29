@@ -81,6 +81,7 @@ class RiskConfig(BaseModel):
     max_portfolio_risk_pct: float = 0.12
     max_open_positions: int = 4
     max_crypto_same_side: int = 2
+    allow_hedged_crypto: bool = False
     min_rr: float = 1.6
     min_confidence: int = 52
     min_sl_atr_mult: float = 0.8
@@ -154,18 +155,31 @@ def save_secrets(secrets: dict[str, str]):
 
 
 def resolve_api_key(provider: ProviderConfig, secrets: Optional[dict[str, str]] = None) -> str:
-    sec = secrets if secrets is not None else load_secrets()
-    if sec.get(provider.id):
-        return sec[provider.id].strip()
+    # 1. Explicit environment variables ALWAYS win (safe for CI & local overrides)
     if provider.api_key_env and os.environ.get(provider.api_key_env):
         return os.environ[provider.api_key_env].strip()
     if provider.kind == "google_ai_studio":
-        return (
+        env_key = (
             os.environ.get("GEMINI_DECISIONS_API_KEY")
             or os.environ.get("GEMINI_API_KEY")
             or os.environ.get("GOOGLE_API_KEY")
             or ""
         ).strip()
+        if env_key:
+            return env_key
+    # 2. Local secrets.json (set via Web UI)
+    sec = secrets if secrets is not None else load_secrets()
+    if sec.get(provider.id):
+        return sec[provider.id].strip()
+    # 3. Fallback to local config.yaml if present for quick local testing
+    if provider.kind == "google_ai_studio" and LEGACY_YAML.exists():
+        try:
+            raw = yaml.safe_load(LEGACY_YAML.read_text(encoding="utf-8")) or {}
+            ykey = str((raw.get("decisions") or {}).get("api_key") or (raw.get("llm") or {}).get("api_key") or "").strip()
+            if ykey:
+                return ykey
+        except Exception:
+            pass
     return ""
 
 

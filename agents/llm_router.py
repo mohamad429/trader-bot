@@ -60,7 +60,6 @@ def _build_headers(provider: ProviderConfig, api_key: str) -> dict[str, str]:
         headers.setdefault("X-Title", "TraderBot Desk")
     if provider.kind == "anthropic":
         headers.setdefault("anthropic-version", "2023-06-01")
-    # Custom user headers always win
     for k, v in (provider.extra_headers or {}).items():
         if k.strip():
             headers[k.strip()] = str(v)
@@ -138,7 +137,7 @@ async def call_provider_chat(
             url = _resolve_chat_url(provider)
             body = {
                 "model": slot.model,
-                "max_tokens": max_tokens or 1024,
+                "max_tokens": max_tokens or 2048,
                 "system": system_prompt,
                 "messages": [{"role": "user", "content": user_payload}],
             }
@@ -152,7 +151,6 @@ async def call_provider_chat(
             usage = data.get("usage", {})
             return text, {"input_tokens": usage.get("input_tokens", 0), "output_tokens": usage.get("output_tokens", 0)}
 
-        # OpenAI-compatible (Magpie, OpenRouter, Ollama, LM Studio, vLLM, LiteLLM, Groq, etc.)
         url = _resolve_chat_url(provider)
         body = {
             "model": slot.model,
@@ -173,7 +171,6 @@ async def call_provider_chat(
         choices = data.get("choices") or []
         msg = choices[0].get("message", {}) if choices else {}
         content = msg.get("content")
-        # Some proxies return content as list of blocks
         if isinstance(content, list):
             text = "".join(b.get("text", "") for b in content if isinstance(b, dict))
         else:
@@ -183,7 +180,6 @@ async def call_provider_chat(
 
 
 async def discover_provider_models(provider: ProviderConfig, api_key: str) -> list[str]:
-    """Queries /models (or Ollama /api/tags) and merges with any manually saved custom_models."""
     headers = _build_headers(provider, api_key)
     remote: list[str] = []
 
@@ -208,15 +204,10 @@ async def discover_provider_models(provider: ProviderConfig, api_key: str) -> li
             items = payload.get("data", payload if isinstance(payload, list) else [])
             remote = [m["id"] if isinstance(m, dict) else str(m) for m in items if (isinstance(m, str) or "id" in m)]
 
-    merged = list(dict.fromkeys([*provider.custom_models, *sorted(remote)]))
-    return merged
+    return list(dict.fromkeys([*provider.custom_models, *sorted(remote)]))
 
 
 async def test_provider_connection(provider: ProviderConfig, api_key: str, test_model: str = "") -> dict:
-    """
-    If test_model is provided, runs a real tiny chat completion ping (works even when proxy disables /models).
-    Otherwise tries /models first, and falls back to a chat ping if custom_models is non-empty.
-    """
     t0 = time.perf_counter()
     if test_model.strip():
         slot = ModelSlot(provider_id=provider.id, model=test_model.strip(), temperature=None, timeout_sec=25)
@@ -251,8 +242,12 @@ async def test_provider_connection(provider: ProviderConfig, api_key: str, test_
         raise
 
 
+def _one_line(err: Exception, limit: int = 80) -> str:
+    return " ".join(str(err).split())[:limit]
+
+
 class LLMRouter:
-    """Multi-provider Senior Trader router with per-slot cooldown."""
+    """Multi-provider Senior Trader router with epoch-persisted cooldowns and long-context batch desk."""
 
     def __init__(self, cfg: AppConfig, log_cb: Optional[Callable[[str], None]] = None):
         self.cfg = cfg
@@ -261,6 +256,14 @@ class LLMRouter:
         self._cooldown_until: dict[str, float] = {}
         self.last_meta: dict = {}
         self.last_errors: list[str] = []
+
+    def load_cooldowns(self, data: dict[str, float]):
+        now = time.time()
+        self._cooldown_until = {k: float(v) for k, v in (data or {}).items() if float(v) > now}
+
+    def export_cooldowns(self) -> dict[str, float]:
+        now = time.time()
+        return {k: round(v, 1) for k, v in self._cooldown_until.items() if v > now}
 
     async def decide(
         self,
@@ -277,7 +280,7 @@ class LLMRouter:
 
         last_err: Optional[Exception] = None
         self.last_errors = []
-        now = time.monotonic()
+        now = time.time()
 
         for idx, slot in enumerate(self.cfg.model_chain):
             slot_key = f"{slot.provider_id}:{slot.model}"
@@ -294,13 +297,11 @@ class LLMRouter:
                 self.log_cb(f"[LLM skip] {slot_key}: missing API key")
                 continue
 
-            max_attempts = 3 if idx == 0 else 2
+            max_attempts = 2 if idx == 0 else 1
             for attempt in range(max_attempts):
                 t0 = time.perf_counter()
                 try:
-                    raw, usage = await call_provider_chat(
-                        provider, api_key, slot, self.cfg.system_prompt, payload
-                    )
+                    raw, usage = await call_provider_chat(provider, api_key, slot, self.cfg.system_prompt, payload)
                     latency_ms = int((time.perf_counter() - t0) * 1000)
                     dec = TradeDecision(**extract_json(raw))
                     self.last_meta = {
@@ -318,11 +319,17 @@ class LLMRouter:
                     last_err = e
                     if e.status_code == 401:
                         self.last_errors.append(f"{slot.model}: 401")
-                        self._cooldown_until[slot_key] = time.monotonic() + 3600
+                        self._cooldown_until[slot_key] = time.time() + 3600
+                        break
+                    elif e.status_code == 404:
+                        self.last_errors.append(f"{slot.model}: 404")
+                        self._cooldown_until[slot_key] = time.time() + 3600
                         break
                     elif e.status_code == 429:
-                        self.last_errors.append(f"{slot.model}: 429 quota")
-                        self._cooldown_until[slot_key] = time.monotonic() + 300
+                        is_daily = any(w in str(e).lower() for w in ("perday", "daily", "rpd"))
+                        cd_sec = 14400 if is_daily else 900
+                        self.last_errors.append(f"{slot.model}: 429({'day' if is_daily else 'min'})")
+                        self._cooldown_until[slot_key] = time.time() + cd_sec
                         break
                     elif e.status_code in (500, 502, 503, 504):
                         if attempt + 1 < max_attempts:
@@ -330,27 +337,24 @@ class LLMRouter:
                             self.log_cb(f"[LLM {e.status_code}] {slot_key} busy -> retry in {wait_s}s")
                             await asyncio.sleep(wait_s)
                             continue
-                        self.last_errors.append(f"{slot.model}: HTTP {e.status_code} (3x)")
+                        self.last_errors.append(f"{slot.model}: {e.status_code}")
+                        self._cooldown_until[slot_key] = time.time() + 600
                         break
                     else:
-                        self.last_errors.append(f"{slot.model}: {str(e)[:80]}")
+                        self.last_errors.append(f"{slot.model}: {_one_line(e)}")
                         break
                 except (httpx.TimeoutException, asyncio.TimeoutError) as e:
                     last_err = e
-                    if attempt + 1 < max_attempts:
-                        await asyncio.sleep(2)
-                        continue
                     self.last_errors.append(f"{slot.model}: timeout>{slot.timeout_sec}s")
+                    self._cooldown_until[slot_key] = time.time() + 300
                     break
                 except Exception as e:
                     last_err = e
-                    self.last_errors.append(f"{slot.model}: {type(e).__name__}: {str(e)[:60]}")
+                    self.last_errors.append(f"{slot.model}: {type(e).__name__}: {_one_line(e, 55)}")
                     break
 
-        return (
-            TradeDecision(action="HOLD", confidence=0, thesis=f"LLM fallback after retries: {last_err}"),
-            "",
-        )
+        return TradeDecision(action="HOLD", confidence=0, thesis=f"LLM fallback after retries: {last_err}"), ""
+
     async def decide_batch(
         self,
         candidates: list[dict],
@@ -358,30 +362,40 @@ class LLMRouter:
         btc_context: Optional[dict],
         open_positions: list[dict],
         avail_slots: int,
+        relative_strength: Optional[list[dict]] = None,
+        recent_trades: Optional[list[dict]] = None,
     ) -> tuple[dict[str, TradeDecision], bool]:
-        """Evaluates all passing setups in ONE single LLM call. Returns (decisions_by_sym, all_failed)."""
+        """
+        Long-context Hedge Fund Desk call: evaluates ALL open positions AND all Stage-2 candidates
+        side-by-side in ONE single request. Returns (decisions_by_sym, all_failed).
+        """
         batch_prompt = (
             self.cfg.system_prompt
-            + "\n\nPORTFOLIO BATCH MODE:\n"
-            + f"You are evaluating {len(candidates)} candidate setups simultaneously with {avail_slots} open portfolio slot(s) available.\n"
-            + "Compare them side-by-side and approve ONLY the best non-redundant setup(s) (or HOLD on weak ones).\n"
-            + 'Respond ONLY with valid JSON mapping each candidate symbol to its decision:\n'
-            + '{"decisions": {"SYMBOL": {"action": "HOLD|OPEN_LONG|OPEN_SHORT", '
-            + '"stop_loss": 0.0, "take_profit": 0.0, "confidence": 0, "thesis": "..."}}}'
+            + "\n\nPORTFOLIO BATCH DESK MODE (SINGLE ATOMIC REVIEW):\n"
+            + f"- You are reviewing {len(open_positions)} OPEN position(s) and {len(candidates)} NEW candidate(s) simultaneously.\n"
+            + f"- Currently available new portfolio slots: {avail_slots} (plus any slot you free via CLOSE).\n"
+            + "- For OPEN positions, return HOLD, MOVE_SL (to tighten SL and lock profit), or CLOSE (if structure broke).\n"
+            + "- For NEW candidates, compare their 48-bar exec_ohlcv_csv, 24-bar htf4_ohlcv_csv, D1 chase_risk, funding/OI, and the cross-market relative_strength_table.\n"
+            + "- Pick ONLY the cleanest leader for longs / weakest laggard for shorts. Do NOT open opposite-direction correlated crypto trades at the same time!\n"
+            + "- Check recent_closed_trades to adapt to the current session (e.g. if breakouts keep getting wicked out, prefer pullbacks/sweeps).\n"
+            + 'Respond ONLY with valid JSON mapping each reviewed symbol to its decision:\n'
+            + '{"decisions": {"SYMBOL": {"action": "HOLD|OPEN_LONG|OPEN_SHORT|CLOSE|MOVE_SL", '
+            + '"stop_loss": 0.0, "take_profit": 0.0, "confidence": 0, "thesis": "2 concise sentences"}}}'
         )
         packet = {
             "available_slots": avail_slots,
             "btc_leader_context": btc_context,
+            "relative_strength_table": relative_strength or [],
+            "recent_closed_trades": recent_trades or [],
+            "relevant_headlines": headlines[:18],
             "open_positions": open_positions,
-            "relevant_headlines": headlines,
             "candidates": candidates,
         }
         payload = json.dumps(packet, separators=(",", ":"))
-        cand_syms = {c["symbol"] for c in candidates}
+        valid_syms = {c["symbol"] for c in candidates} | {p["symbol"] for p in open_positions}
 
-        last_err: Optional[Exception] = None
         self.last_errors = []
-        now = time.monotonic()
+        now = time.time()
 
         for idx, slot in enumerate(self.cfg.model_chain):
             slot_key = f"{slot.provider_id}:{slot.model}"
@@ -397,7 +411,7 @@ class LLMRouter:
             if provider.auth_type != "none" and not api_key and provider.kind in ("google_ai_studio", "openrouter"):
                 continue
 
-            max_attempts = 3 if idx == 0 else 2
+            max_attempts = 2 if idx == 0 else 1
             for attempt in range(max_attempts):
                 t0 = time.perf_counter()
                 try:
@@ -407,10 +421,10 @@ class LLMRouter:
                     dec_map = parsed.get("decisions") if isinstance(parsed.get("decisions"), dict) else parsed
                     out: dict[str, TradeDecision] = {}
                     for sym, val in (dec_map or {}).items():
-                        if sym in cand_syms and isinstance(val, dict):
+                        if sym in valid_syms and isinstance(val, dict):
                             out[sym] = TradeDecision(**val)
                     if not out:
-                        raise ValueError("Batch JSON returned 0 matching candidate symbols")
+                        raise ValueError("Batch JSON returned 0 matching symbols")
 
                     self.last_meta = {
                         "provider": slot.provider_id,
@@ -424,14 +438,15 @@ class LLMRouter:
                     return out, False
 
                 except ProviderHTTPError as e:
-                    last_err = e
-                    if e.status_code == 401:
-                        self.last_errors.append(f"{slot.model}: 401")
-                        self._cooldown_until[slot_key] = time.monotonic() + 3600
+                    if e.status_code in (401, 404):
+                        self.last_errors.append(f"{slot.model}: {e.status_code}")
+                        self._cooldown_until[slot_key] = time.time() + 3600
                         break
                     elif e.status_code == 429:
-                        self.last_errors.append(f"{slot.model}: 429 quota")
-                        self._cooldown_until[slot_key] = time.monotonic() + 300
+                        is_daily = any(w in str(e).lower() for w in ("perday", "daily", "rpd"))
+                        cd_sec = 14400 if is_daily else 900
+                        self.last_errors.append(f"{slot.model}: 429({'day' if is_daily else 'min'})")
+                        self._cooldown_until[slot_key] = time.time() + cd_sec
                         break
                     elif e.status_code in (500, 502, 503, 504):
                         if attempt + 1 < max_attempts:
@@ -439,21 +454,18 @@ class LLMRouter:
                             self.log_cb(f"[LLM {e.status_code}] {slot_key} busy -> retry in {wait_s}s")
                             await asyncio.sleep(wait_s)
                             continue
-                        self.last_errors.append(f"{slot.model}: HTTP {e.status_code} (3x)")
+                        self.last_errors.append(f"{slot.model}: {e.status_code}")
+                        self._cooldown_until[slot_key] = time.time() + 600
                         break
                     else:
-                        self.last_errors.append(f"{slot.model}: {str(e)[:80]}")
+                        self.last_errors.append(f"{slot.model}: {_one_line(e)}")
                         break
                 except (httpx.TimeoutException, asyncio.TimeoutError) as e:
-                    last_err = e
-                    if attempt + 1 < max_attempts:
-                        await asyncio.sleep(2)
-                        continue
                     self.last_errors.append(f"{slot.model}: timeout>{slot.timeout_sec}s")
+                    self._cooldown_until[slot_key] = time.time() + 300
                     break
                 except Exception as e:
-                    last_err = e
-                    self.last_errors.append(f"{slot.model}: {type(e).__name__}: {str(e)[:60]}")
+                    self.last_errors.append(f"{slot.model}: {type(e).__name__}: {_one_line(e, 55)}")
                     break
 
         return {}, True

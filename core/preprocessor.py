@@ -1,8 +1,6 @@
 import re
 import sqlite3
-from pathlib import Path
 from typing import Optional
-import numpy as np
 import pandas as pd
 
 DATE_PATTERNS = [
@@ -12,6 +10,22 @@ DATE_PATTERNS = [
     re.compile(r"\b\d{4}-\d{2}-\d{2}\b"),
 ]
 PRICE_DOLLAR_RE = re.compile(r"\$\s?\d[\d,]*(?:\.\d+)?\s?[kKmMbB]?")
+
+INTERVAL_BARS_24H = {
+    "5m": 288,
+    "15m": 96,
+    "30m": 48,
+    "1h": 24,
+    "4h": 6,
+    "1d": 1,
+}
+
+TRADFI_PREFIXES = ("PAXG", "XAU", "XAG", "EUR", "GBP", "JPY", "AUD", "CHF", "CAD", "USD", "SI=", "GC=")
+TRADFI_NEWS_RE = re.compile(
+    r"\b(fed|federal reserve|ecb|boj|boe|rba|inflation|cpi|pce|rate|yield|treasury|dollar|dxy|"
+    r"euro|yen|pound|aussie|gold|silver|metals|recession|tariff|war|oil|payroll|jobs|gdp|central bank)\b",
+    re.I,
+)
 
 
 def sanitize_headline(text: str, anonymize: bool = False) -> str:
@@ -39,11 +53,12 @@ def load_closed_candles(
     ).fetchall()
     if not rows:
         return pd.DataFrame()
-    df = pd.DataFrame(rows[::-1], columns=["open_time", "close_time", "open", "high", "low", "close", "volume"])
-    return df
+    return pd.DataFrame(rows[::-1], columns=["open_time", "close_time", "open", "high", "low", "close", "volume"])
 
 
 def _add_indicators(df: pd.DataFrame) -> pd.DataFrame:
+    if df.empty or "close" not in df.columns:
+        return df
     df = df.copy()
     df["ema20"] = df["close"].ewm(span=20, adjust=False).mean()
     df["ema50"] = df["close"].ewm(span=50, adjust=False).mean()
@@ -85,11 +100,13 @@ def _find_levels(df: pd.DataFrame, current_price: float, window: int = 3) -> tup
     supports = sorted([p for p in piv_lo if p < current_price], reverse=True)
     resistances = sorted([p for p in piv_hi if p > current_price])
 
-    # Cluster levels within 0.8% of each other
+    # Tighter level clustering for low-vol Forex pairs vs crypto
+    tol = 0.002 if current_price < 200 and abs(highs.max() - lows.min()) / max(current_price, 1e-9) < 0.05 else 0.008
+
     def cluster(levels):
         out = []
         for lv in levels:
-            if not out or abs(lv - out[-1]) / max(current_price, 1e-9) > 0.008:
+            if not out or abs(lv - out[-1]) / max(current_price, 1e-9) > tol:
                 out.append(lv)
         return out[:3]
 
@@ -101,6 +118,15 @@ def _px_dec(ref_px: float) -> int:
     return 2 if p >= 100.0 else (4 if p >= 1.0 else 5)
 
 
+def _safe_vol_ratio(vol: float, vol_avg: float) -> float:
+    # Yahoo Forex bars often report 0 volume; treat as neutral 1.0x instead of 0.00x
+    if pd.isna(vol_avg) or vol_avg <= 1e-9:
+        return 1.0
+    if pd.isna(vol) or vol <= 0:
+        return 1.0
+    return float(vol) / float(vol_avg)
+
+
 def _describe_candle(row: pd.Series, vol_avg: float, scale: float) -> str:
     o, h, l, c = row["open"] * scale, row["high"] * scale, row["low"] * scale, row["close"] * scale
     d = _px_dec(c)
@@ -109,7 +135,7 @@ def _describe_candle(row: pd.Series, vol_avg: float, scale: float) -> str:
     upper_wick = (h - max(o, c)) / rng
     lower_wick = (min(o, c) - l) / rng
     direction = "GREEN" if c >= o else "RED"
-    vol_ratio = row["volume"] / max(vol_avg, 1e-9)
+    vol_ratio = _safe_vol_ratio(float(row["volume"]), vol_avg)
     tags = []
     if lower_wick > 0.45:
         tags.append("long_lower_rejection_wick")
@@ -130,7 +156,7 @@ def _describe_candle_atr(row: pd.Series, prev_row: Optional[pd.Series], vol_avg:
     up_wick_atr = (h - max(o, c)) / a
     lo_wick_atr = (min(o, c) - l) / a
     rng = max(h - l, 1e-9)
-    vol_ratio = float(row["volume"]) / max(vol_avg, 1e-9)
+    vol_ratio = _safe_vol_ratio(float(row["volume"]), vol_avg)
     direction = "GREEN" if c >= o else "RED"
     tags = []
     if (min(o, c) - l) / rng > 0.45:
@@ -148,6 +174,23 @@ def _describe_candle_atr(row: pd.Series, prev_row: Optional[pd.Series], vol_avg:
             tags.append("broke_prev_low")
     tag_str = f" [{', '.join(tags)}]" if tags else ""
     return f"{direction} body={body_atr:+.2f}ATR upW={up_wick_atr:.2f}ATR loW={lo_wick_atr:.2f}ATR vol={vol_ratio:.2f}x{tag_str}"
+
+
+def build_compact_ohlcv_csv(df: pd.DataFrame, max_bars: int = 48, scale: float = 1.0) -> str:
+    """Ultra-compact relative-bar CSV (~450 tokens for 48 bars) for Gemini long-context chart reading."""
+    tail = df.tail(max_bars)
+    if tail.empty:
+        return ""
+    d = _px_dec(float(tail["close"].iloc[-1]) * scale)
+    n = len(tail)
+    lines = ["bar,O,H,L,C,volX"]
+    for idx, (_, r) in enumerate(tail.iterrows()):
+        rel = idx - (n - 1)
+        vr = _safe_vol_ratio(float(r["volume"]), float(r["vol_avg20"]) if not pd.isna(r["vol_avg20"]) else 0.0)
+        lines.append(
+            f"{rel},{r['open']*scale:.{d}f},{r['high']*scale:.{d}f},{r['low']*scale:.{d}f},{r['close']*scale:.{d}f},{vr:.1f}"
+        )
+    return "\n".join(lines)
 
 
 def _detect_structure(df: pd.DataFrame, window: int = 2) -> str:
@@ -179,17 +222,22 @@ def build_trader_dossier(
     price_scale: float = 1.0,
     exec_interval: str = "4h",
 ) -> dict:
-    """Builds a zero-leakage, relative-time TA + News package for the ADK agents."""
+    """Builds a zero-leakage, relative-time TA + News + Long-Context OHLCV package."""
     df_1d = _add_indicators(load_closed_candles(conn, symbol, "1d", sim_now_ms, 220))
     df_htf4 = _add_indicators(load_closed_candles(conn, symbol, "4h", sim_now_ms, 180))
-    df_4h = _add_indicators(load_closed_candles(conn, symbol, exec_interval, sim_now_ms, 180)) if exec_interval != "4h" else df_htf4
-    if len(df_1d) < 50 or len(df_4h) < 50:
-        raise ValueError("Not enough historical candles before sim_now_ms.")
+    df_exec = (
+        _add_indicators(load_closed_candles(conn, symbol, exec_interval, sim_now_ms, 180))
+        if exec_interval != "4h"
+        else df_htf4
+    )
+    if len(df_1d) < 50 or len(df_exec) < 50:
+        raise ValueError(f"Not enough historical candles for {symbol} ({exec_interval}) before sim_now_ms.")
 
-    last_4h = df_4h.iloc[-1]
+    last_exec = df_exec.iloc[-1]
     last_1d = df_1d.iloc[-1]
-    raw_price = float(last_4h["close"])
-    raw_atr = float(last_4h["atr14"])
+    htf4_last = df_htf4.iloc[-1] if len(df_htf4) else last_exec
+    raw_price = float(last_exec["close"])
+    raw_atr = float(last_exec["atr14"])
     s = price_scale
     price = raw_price * s
     atr = raw_atr * s
@@ -205,35 +253,34 @@ def build_trader_dossier(
             return "MILD_BULLISH_OR_BOUNCE"
         return "MILD_BEARISH_OR_PULLBACK"
 
-    sup_4h, res_4h = _find_levels(df_4h.tail(120), raw_price)
+    sup_exec, res_exec = _find_levels(df_exec.tail(120), raw_price)
     sup_1d, res_1d = _find_levels(df_1d.tail(90), raw_price)
 
     def fmt_levels(levels):
         return [
             {
                 "price": round(lv * s, px_d),
-                "dist_pct": round((lv - raw_price) / raw_price * 100, 2),
+                "dist_pct": round((lv - raw_price) / max(raw_price, 1e-9) * 100, 2),
                 "dist_atr": round(abs(lv - raw_price) / max(raw_atr, 1e-9), 2),
             }
             for lv in levels
         ]
 
-    # Recent 6 closed 4H candles (relative labels only: Bar -5 ... Bar 0)
     last_6 = []
-    tail6 = df_4h.tail(6)
+    tail6 = df_exec.tail(6)
     for idx, (_, row) in enumerate(tail6.iterrows()):
         rel = idx - (len(tail6) - 1)
-        last_6.append(f"Bar {rel}: {_describe_candle(row, float(row['vol_avg20'] or 1.0), s)}")
+        va = float(row["vol_avg20"]) if not pd.isna(row["vol_avg20"]) else 0.0
+        last_6.append(f"Bar {rel}: {_describe_candle(row, va, s)}")
 
-    # Dimensionless ATR-normalized candles for System-1 Decision-1
     last_4_atr = []
-    tail5 = df_4h.tail(5)
+    tail5 = df_exec.tail(5)
     for idx in range(1, len(tail5)):
         row, prev_row = tail5.iloc[idx], tail5.iloc[idx - 1]
         rel = idx - (len(tail5) - 1)
-        last_4_atr.append(f"Bar {rel}: {_describe_candle_atr(row, prev_row, float(row['vol_avg20'] or 1.0), raw_atr)}")
+        va = float(row["vol_avg20"]) if not pd.isna(row["vol_avg20"]) else 0.0
+        last_4_atr.append(f"Bar {rel}: {_describe_candle_atr(row, prev_row, va, raw_atr)}")
 
-    # Archived news strictly in (sim_now - 24h, sim_now] with ALL DATES STRIPPED
     since_ms = sim_now_ms - 24 * 3600 * 1000
     news_rows = conn.execute(
         """
@@ -241,16 +288,17 @@ def build_trader_dossier(
         FROM news
         WHERE published_ms > ? AND published_ms <= ?
         ORDER BY published_ms DESC
-        LIMIT 30
+        LIMIT 35
         """,
         (since_ms, sim_now_ms),
     ).fetchall()
 
     headlines = []
     seen = set()
-    is_gold = symbol.upper().startswith("PAXG")
+    sym_up = symbol.upper()
+    is_tradfi = any(sym_up.startswith(p) for p in TRADFI_PREFIXES)
     for pub_ms, title, source in news_rows:
-        if is_gold and not re.search(r"\b(fed|federal reserve|inflation|cpi|rate|treasury|dollar|gold|recession|tariff|war)\b", title, re.I):
+        if is_tradfi and not TRADFI_NEWS_RE.search(title):
             continue
         clean = sanitize_headline(title, anonymize=anonymize)
         key = clean.lower()[:60]
@@ -289,16 +337,15 @@ def build_trader_dossier(
     ]
 
     raw_atr_1d = max(float(last_1d["atr14"]), 1e-9)
-    raw_atr_4h = max(raw_atr, 1e-9)
-    rng30_lo = float(df_4h["low"].tail(30).min())
-    rng30_hi = float(df_4h["high"].tail(30).max())
+    raw_atr_exec = max(raw_atr, 1e-9)
+    rng30_lo = float(df_exec["low"].tail(30).min())
+    rng30_hi = float(df_exec["high"].tail(30).max())
     pos_in_rng = round((raw_price - rng30_lo) / max(rng30_hi - rng30_lo, 1e-9) * 100.0, 1)
 
-    htf4_last = df_htf4.iloc[-1] if len(df_htf4) else last_4h
     d1_vs50_pct = (float(last_1d["close"]) - float(last_1d["ema50"])) / max(float(last_1d["ema50"]), 1e-9) * 100.0
-    h4_e20_gt_e50 = bool(last_4h["ema20"] > last_4h["ema50"])
-    h4_d20_atr = (float(last_4h["close"]) - float(last_4h["ema20"])) / raw_atr_4h
-    h4_adx = float(last_4h["adx14"])
+    exec_e20_gt_e50 = bool(last_exec["ema20"] > last_exec["ema50"])
+    exec_d20_atr = (float(last_exec["close"]) - float(last_exec["ema20"])) / raw_atr_exec
+    exec_adx = float(last_exec["adx14"])
     if exec_interval != "4h":
         htf_bull = bool(htf4_last["ema20"] >= htf4_last["ema50"] or htf4_last["close"] >= htf4_last["ema50"])
         htf_bear = bool(htf4_last["ema20"] <= htf4_last["ema50"] or htf4_last["close"] <= htf4_last["ema50"])
@@ -306,39 +353,87 @@ def build_trader_dossier(
         htf_bull = d1_vs50_pct >= -1.0
         htf_bear = d1_vs50_pct <= 1.0
 
-    if abs(h4_d20_atr) > 3.2:
+    if abs(exec_d20_atr) > 3.2:
         trend_phase = "OVEREXTENDED"
-    elif htf_bull and h4_e20_gt_e50:
-        if -1.2 <= h4_d20_atr <= 0.7:
+    elif htf_bull and exec_e20_gt_e50:
+        if -1.2 <= exec_d20_atr <= 0.7:
             trend_phase = "PULLBACK_IN_UPTREND"
-        elif h4_d20_atr > 0.7 and h4_adx >= 18.0:
+        elif exec_d20_atr > 0.7 and exec_adx >= 18.0:
             trend_phase = "CONTINUATION_UPTREND"
         else:
             trend_phase = "UPTREND_DRIFT"
-    elif htf_bear and (not h4_e20_gt_e50):
-        if -0.7 <= h4_d20_atr <= 1.2:
+    elif htf_bear and (not exec_e20_gt_e50):
+        if -0.7 <= exec_d20_atr <= 1.2:
             trend_phase = "BOUNCE_IN_DOWNTREND"
-        elif h4_d20_atr < -0.7 and h4_adx >= 18.0:
+        elif exec_d20_atr < -0.7 and exec_adx >= 18.0:
             trend_phase = "CONTINUATION_DOWNTREND"
         else:
             trend_phase = "DOWNTREND_DRIFT"
     else:
         trend_phase = "MIXED_OR_TRANSITION"
+
+    bars_24h = min(len(df_exec) - 1, INTERVAL_BARS_24H.get(exec_interval, 6))
+    bars_4h = min(len(df_exec) - 1, max(1, INTERVAL_BARS_24H.get(exec_interval, 6) // 6))
+    bars_1h = min(len(df_exec) - 1, max(1, INTERVAL_BARS_24H.get(exec_interval, 6) // 24))
+    ret_24h_atr = round((float(last_exec["close"]) - float(df_exec["close"].iloc[-(bars_24h + 1)])) / raw_atr_exec, 2)
+    ret_24h_pct = round((float(last_exec["close"]) / max(float(df_exec["close"].iloc[-(bars_24h + 1)]), 1e-9) - 1.0) * 100.0, 2)
+    ret_4h_pct = round((float(last_exec["close"]) / max(float(df_exec["close"].iloc[-(bars_4h + 1)]), 1e-9) - 1.0) * 100.0, 2)
+    ret_1h_pct = round((float(last_exec["close"]) / max(float(df_exec["close"].iloc[-(bars_1h + 1)]), 1e-9) - 1.0) * 100.0, 2)
+    last_vol_ratio = round(
+        _safe_vol_ratio(float(last_exec["volume"]), float(last_exec["vol_avg20"]) if not pd.isna(last_exec["vol_avg20"]) else 0.0),
+        2,
+    )
+
+    exec_ctx = {
+        "timeframe": exec_interval,
+        "regime": trend_label(last_exec),
+        "trend_phase": trend_phase,
+        "structure": _detect_structure(df_exec.tail(40)),
+        "ema20": round(float(last_exec["ema20"]) * s, px_d),
+        "ema20_above_ema50": exec_e20_gt_e50,
+        "ema20_vs_ema50_atr": round((last_exec["ema20"] - last_exec["ema50"]) / raw_atr_exec, 2),
+        "dist_from_ema20_pct": round((last_exec["close"] - last_exec["ema20"]) / last_exec["ema20"] * 100, 2),
+        "dist_from_ema20_atr": round(exec_d20_atr, 2),
+        "ema50": round(float(last_exec["ema50"]) * s, px_d),
+        "dist_from_ema50_atr": round((last_exec["close"] - last_exec["ema50"]) / raw_atr_exec, 2),
+        "ema20_slope_3bars_atr": round((last_exec["ema20"] - df_exec["ema20"].iloc[-4]) / raw_atr_exec, 2),
+        "ret_24h_atr": ret_24h_atr,
+        "ret_24h_pct": ret_24h_pct,
+        "ret_4h_pct": ret_4h_pct,
+        "ret_1h_pct": ret_1h_pct,
+        "vol_ratio": last_vol_ratio,
+        "rsi14": round(float(last_exec["rsi14"]), 1),
+        "rsi_slope_3bars": round(float(last_exec["rsi14"] - df_exec["rsi14"].iloc[-4]), 1),
+        "local_supports": fmt_levels(sup_exec),
+        "local_resistances": fmt_levels(res_exec),
+        "range_30bars_low": round(rng30_lo * s, px_d),
+        "range_30bars_high": round(rng30_hi * s, px_d),
+        "pos_in_30bar_range_pct": pos_in_rng,
+        "last_6_closed_candles": last_6,
+        "last_4_candles_atr": last_4_atr,
+        "adx14": round(exec_adx, 1),
+        "trend_strength": "STRONG_TREND" if exec_adx >= 28 else ("TRENDING" if exec_adx >= 20 else "CHOP_NO_TREND"),
+    }
+
     ta_dossier = {
         "asset": "ASSET_A" if anonymize else symbol,
         "exec_timeframe": exec_interval,
+        "timeframe_note": f"IMPORTANT: exec_context / four_hour_context indicators are on the {exec_interval} timeframe; true 4H HTF is in htf_4h_context.",
         "htf_4h_context": {
+            "timeframe": "4h",
             "regime": trend_label(htf4_last),
             "ema20_above_ema50": bool(htf4_last["ema20"] > htf4_last["ema50"]),
+            "dist_from_ema20_atr": round((float(htf4_last["close"]) - float(htf4_last["ema20"])) / max(float(htf4_last["atr14"]), 1e-9), 2),
             "adx14": round(float(htf4_last["adx14"]), 1),
             "rsi14": round(float(htf4_last["rsi14"]), 1),
         },
         "current_price": round(price, px_d),
+        "atr_exec": round(atr, atr_d),
         "atr_4h": round(atr, atr_d),
-        "atr_4h_pct": round(raw_atr / raw_price * 100, 2),
+        "atr_4h_pct": round(raw_atr / max(raw_price, 1e-9) * 100, 3),
         "daily_context": {
             "regime": trend_label(last_1d),
-            "dist_from_ema50_pct": round((last_1d["close"] - last_1d["ema50"]) / last_1d["ema50"] * 100, 2),
+            "dist_from_ema50_pct": round(d1_vs50_pct, 2),
             "dist_from_ema50_atr": round((last_1d["close"] - last_1d["ema50"]) / raw_atr_1d, 2),
             "dist_from_ema200_pct": round((last_1d["close"] - last_1d["ema200"]) / last_1d["ema200"] * 100, 2),
             "ema50_slope_5d_atr": round((last_1d["ema50"] - df_1d["ema50"].iloc[-6]) / raw_atr_1d, 2),
@@ -347,31 +442,8 @@ def build_trader_dossier(
             "major_supports": fmt_levels(sup_1d),
             "major_resistances": fmt_levels(res_1d),
         },
-        "four_hour_context": {
-            "regime": trend_label(last_4h),
-            "trend_phase": trend_phase,
-            "structure": _detect_structure(df_4h.tail(40)),
-            "ema20": round(float(last_4h["ema20"]) * s, px_d),
-            "ema20_above_ema50": bool(last_4h["ema20"] > last_4h["ema50"]),
-            "ema20_vs_ema50_atr": round((last_4h["ema20"] - last_4h["ema50"]) / raw_atr_4h, 2),
-            "dist_from_ema20_pct": round((last_4h["close"] - last_4h["ema20"]) / last_4h["ema20"] * 100, 2),
-            "dist_from_ema20_atr": round((last_4h["close"] - last_4h["ema20"]) / raw_atr_4h, 2),
-            "ema50": round(float(last_4h["ema50"]) * s, px_d),
-            "dist_from_ema50_atr": round((last_4h["close"] - last_4h["ema50"]) / raw_atr_4h, 2),
-            "ema20_slope_3bars_atr": round((last_4h["ema20"] - df_4h["ema20"].iloc[-4]) / raw_atr_4h, 2),
-            "ret_24h_atr": round((last_4h["close"] - df_4h["close"].iloc[-7]) / raw_atr_4h, 2),
-            "rsi14": round(float(last_4h["rsi14"]), 1),
-            "rsi_slope_3bars": round(float(last_4h["rsi14"] - df_4h["rsi14"].iloc[-4]), 1),
-            "local_supports": fmt_levels(sup_4h),
-            "local_resistances": fmt_levels(res_4h),
-            "range_30bars_low": round(rng30_lo * s, px_d),
-            "range_30bars_high": round(rng30_hi * s, px_d),
-            "pos_in_30bar_range_pct": pos_in_rng,
-            "last_6_closed_candles": last_6,
-            "last_4_candles_atr": last_4_atr,
-            "adx14": round(float(last_4h["adx14"]), 1),
-            "trend_strength": "STRONG_TREND" if last_4h["adx14"] >= 28 else ("TRENDING" if last_4h["adx14"] >= 22 else "CHOP_NO_TREND"),
-        },
+        # Kept as four_hour_context for backward compatibility, explicitly tagged with timeframe=exec_interval
+        "four_hour_context": exec_ctx,
         "portfolio": {
             "equity_usd": round(equity, 2),
             "open_position": pos_view,
@@ -381,6 +453,9 @@ def build_trader_dossier(
     return {
         "raw_price": raw_price,
         "raw_atr": raw_atr,
+        "last_bar_close_ms": int(last_exec["close_time"]),
         "ta_dossier": ta_dossier,
         "headlines": headlines,
+        "exec_ohlcv_csv": build_compact_ohlcv_csv(df_exec, max_bars=48, scale=s),
+        "htf4_ohlcv_csv": build_compact_ohlcv_csv(df_htf4, max_bars=24, scale=s),
     }

@@ -1,7 +1,7 @@
 llm:
   provider: "google_ai_studio"
-  api_key: "AQ.Ab8RN6LALtOfzrwpoLfEaKyhZXudWpUnieRw_M8aTm-rzPy0zw"
-  api_key_env: ""
+  api_key: ""
+  api_key_env: "GEMINI_DECISIONS_API_KEY"
   trader_model: "gemini-4-hydrogen"
   fallback_models:
     - "gemma-4-26b-a4b-it"

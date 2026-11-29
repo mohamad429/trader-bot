@@ -3,8 +3,25 @@ from pathlib import Path
 from typing import Optional
 
 
+def fmt_px(px: float) -> str:
+    p = abs(float(px))
+    if p >= 100.0:
+        return f"{px:.2f}"
+    if p >= 1.0:
+        return f"{px:.4f}"
+    return f"{px:.5f}"
+
+
 class PortfolioBroker:
-    CRYPTO_CLUSTER = {"BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "AVAXUSDT", "DOGEUSDT", "LINKUSDT", "SUIUSDT", "ADAUSDT", "LTCUSDT"}
+    CRYPTO_CLUSTER = {
+        "BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "AVAXUSDT",
+        "DOGEUSDT", "LINKUSDT", "SUIUSDT", "ADAUSDT", "LTCUSDT", "NEARUSDT",
+        "APTUSDT", "ARBUSDT", "OPUSDT", "TONUSDT", "PEPEUSDT", "WIFUSDT",
+        "AAVEUSDT", "UNIUSDT", "RENDERUSDT", "TAOUSDT", "INJUSDT", "FILUSDT",
+        "ATOMUSDT", "HBARUSDT", "TRXUSDT", "BCHUSDT",
+    }
+    METALS_CLUSTER = {"PAXGUSDT", "XAUUSDT", "XAGUSDT", "GC=F", "SI=F"}
+    FOREX_CLUSTER = {"EURUSDT", "EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "EURJPY", "EURUSD=X", "GBPUSD=X", "USDJPY=X", "AUDUSD=X"}
 
     def __init__(self, db_path: Path, starting_balance: float, risk_cfg: dict, reset: bool = False):
         db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -16,6 +33,15 @@ class PortfolioBroker:
 
     def close(self):
         self.conn.close()
+
+    @classmethod
+    def asset_class(cls, symbol: str) -> str:
+        s = symbol.upper()
+        if s in cls.FOREX_CLUSTER or s.endswith("=X"):
+            return "forex"
+        if s in cls.METALS_CLUSTER or s in ("GC=F", "SI=F"):
+            return "metals"
+        return "crypto"
 
     def _init_tables(self, starting_balance: float):
         self.conn.execute("""
@@ -109,18 +135,23 @@ class PortfolioBroker:
         return total
 
     def active_crypto_risk_count(self, side: Optional[str] = None) -> int:
-        """Count of correlated crypto trades open and NOT yet risk-free (breakeven)."""
         n = 0
         for sym, pos in self.get_open_positions().items():
-            if sym in self.CRYPTO_CLUSTER and not pos["partial_taken"]:
+            if self.asset_class(sym) == "crypto" and not pos["partial_taken"]:
                 if side is None or pos["side"] == side:
                     n += 1
         return n
 
     def has_active_crypto_risk(self, side: Optional[str] = None) -> bool:
-        """True if correlated crypto exposure hits max_crypto_same_side (default 2)."""
         cap = int(self.cfg.get("max_crypto_same_side", 2))
         return self.active_crypto_risk_count(side) >= cap
+
+    def has_opposite_crypto_position(self, side: str) -> bool:
+        opp = "SHORT" if side == "LONG" else "LONG"
+        return any(
+            self.asset_class(sym) == "crypto" and pos["side"] == opp and not pos["partial_taken"]
+            for sym, pos in self.get_open_positions().items()
+        )
 
     def current_total_notional(self, mark_prices: dict[str, float]) -> float:
         return sum(
@@ -144,6 +175,15 @@ class PortfolioBroker:
         ref = float(row[0])
         return (ref - eq) / max(ref, 1e-9) >= self.cfg["daily_loss_limit_pct"]
 
+    def _effective_rates(self, symbol: str) -> tuple[float, float]:
+        ac = self.asset_class(symbol)
+        if ac == "forex":
+            # TradFi FX perpetuals have tighter spread/fee profile than altcoins
+            return min(self.cfg["fee_rate"], 0.0002), min(self.cfg["slippage_rate"], 0.0001)
+        if ac == "metals":
+            return min(self.cfg["fee_rate"], 0.0003), min(self.cfg["slippage_rate"], 0.0002)
+        return float(self.cfg["fee_rate"]), float(self.cfg["slippage_rate"])
+
     def open_position(
         self, symbol: str, action: str, price: float, sl: float, tp: float,
         confidence: int, atr: float, now_ms: int, thesis: str,
@@ -152,15 +192,20 @@ class PortfolioBroker:
         positions = self.get_open_positions()
         if symbol in positions:
             return False, "REJECT: symbol already open"
-        if len(positions) >= self.cfg.get("max_open_positions", 3):
+        if len(positions) >= self.cfg.get("max_open_positions", 4):
             return False, "REJECT: max open positions reached"
         if self.in_cooldown(symbol, now_ms):
             return False, "REJECT: symbol cooldown active"
 
         is_long = action == "OPEN_LONG"
         side = "LONG" if is_long else "SHORT"
-        if symbol in self.CRYPTO_CLUSTER and self.has_active_crypto_risk(side):
-            return False, f"REJECT: correlated crypto {side} already at risk (wait for breakeven)"
+        ac = self.asset_class(symbol)
+
+        if ac == "crypto":
+            if self.has_active_crypto_risk(side):
+                return False, f"REJECT: correlated crypto {side} already at risk (wait for breakeven)"
+            if not self.cfg.get("allow_hedged_crypto", False) and self.has_opposite_crypto_position(side):
+                return False, f"REJECT: contradictory crypto {side} while opposite crypto trade is at risk"
 
         eq = self.get_equity(mark_prices)
         if self._daily_loss_hit(now_ms, eq):
@@ -181,14 +226,13 @@ class PortfolioBroker:
         if sl_atr < self.cfg["min_sl_atr_mult"] or sl_atr > self.cfg["max_sl_atr_mult"]:
             return False, f"REJECT: SL {sl_atr:.2f} ATR outside bounds"
 
-        # Fee-to-stop sanity gate: allow tight 1H stops while blocking fee-eaten micro-scalps (>35% of 1R)
-        rt_friction_pct = 2.0 * (self.cfg["fee_rate"] + self.cfg["slippage_rate"])
+        fee_rate, slip_rate = self._effective_rates(symbol)
+        rt_friction_pct = 2.0 * (fee_rate + slip_rate)
         if (sl_dist / price) < (rt_friction_pct / 0.35):
-            return False, f"REJECT: SL {(sl_dist / price) * 100:.2f}% too small vs fees ({rt_friction_pct * 100:.2f}%)"
+            return False, f"REJECT: SL {(sl_dist / price) * 100:.3f}% too small vs friction ({rt_friction_pct * 100:.3f}%)"
 
-        # Only explicit Senior LLM high_conviction gets 3% risk; D1-only stays at standard risk_per_trade_pct
         target_risk_pct = self.cfg.get("high_conv_risk_pct", 0.03) if high_conviction else self.cfg["risk_per_trade_pct"]
-        max_heat_usd = eq * self.cfg.get("max_portfolio_risk_pct", 0.06)
+        max_heat_usd = eq * self.cfg.get("max_portfolio_risk_pct", 0.09)
         remaining_heat = max_heat_usd - self.current_open_risk_usd()
         if remaining_heat < eq * 0.008:
             return False, f"REJECT: portfolio heat full (${self.current_open_risk_usd():.1f}/${max_heat_usd:.1f})"
@@ -197,17 +241,21 @@ class PortfolioBroker:
         eff_sl_dist = sl_dist + price * rt_friction_pct
         qty = risk_usd / eff_sl_dist
 
-        # Respect single-asset AND total portfolio leverage caps
-        max_pos_notional = eq * self.cfg["max_leverage"]
-        rem_total_notional = max(0.0, eq * self.cfg.get("max_total_leverage", 3.5) - self.current_total_notional(mark_prices))
+        # Forex & Metals have lower daily volatility than altcoins; allow higher notional cap while keeping $ risk capped
+        base_lev = float(self.cfg["max_leverage"])
+        asset_max_lev = max(base_lev, 15.0) if ac == "forex" else (max(base_lev, 8.0) if ac == "metals" else base_lev)
+        total_max_lev = max(float(self.cfg.get("max_total_leverage", 10.0)), asset_max_lev)
+
+        max_pos_notional = eq * asset_max_lev
+        rem_total_notional = max(0.0, eq * total_max_lev - self.current_total_notional(mark_prices))
         cap_notional = min(max_pos_notional, rem_total_notional)
         if cap_notional < eq * 0.05:
             return False, "REJECT: total portfolio leverage cap reached"
         if qty * price > cap_notional:
             qty = cap_notional / price
 
-        fill = price * (1 + self.cfg["slippage_rate"]) if is_long else price * (1 - self.cfg["slippage_rate"])
-        fee = fill * qty * self.cfg["fee_rate"]
+        fill = price * (1 + slip_rate) if is_long else price * (1 - slip_rate)
+        fee = fill * qty * fee_rate
         r_dist = abs(fill - sl)
 
         self.conn.execute("UPDATE account SET cash = cash - ? WHERE id = 1", (fee,))
@@ -216,16 +264,20 @@ class PortfolioBroker:
             (symbol, side, fill, qty, sl, tp, r_dist, -fee, now_ms, fill, thesis),
         )
         self.conn.commit()
-        return True, f"FILLED {symbol} {side} {qty:.4f} @ {fill:.2f} (risk=${risk_usd:.1f}, R:R={rr:.2f}, SL={sl:.2f}, TP={tp:.2f})"
+        return True, (
+            f"FILLED {symbol} {side} {qty:.4f} @ {fmt_px(fill)} "
+            f"(risk=${risk_usd:.1f}, R:R={rr:.2f}, SL={fmt_px(sl)}, TP={fmt_px(tp)})"
+        )
 
     def close_position(self, symbol: str, price: float, now_ms: int, reason: str) -> Optional[float]:
         pos = self.get_open_position(symbol)
         if not pos:
             return None
         side = pos["side"]
-        fill = price * (1 - self.cfg["slippage_rate"]) if side == "LONG" else price * (1 + self.cfg["slippage_rate"])
+        fee_rate, slip_rate = self._effective_rates(symbol)
+        fill = price * (1 - slip_rate) if side == "LONG" else price * (1 + slip_rate)
         mult = 1.0 if side == "LONG" else -1.0
-        fee = fill * pos["qty"] * self.cfg["fee_rate"]
+        fee = fill * pos["qty"] * fee_rate
         leg_pnl = (fill - pos["entry_price"]) * pos["qty"] * mult - fee
         total_pnl = pos["realized_partial_pnl"] + leg_pnl
 
@@ -264,15 +316,14 @@ class PortfolioBroker:
         side = pos["side"]
         mult = 1.0 if side == "LONG" else -1.0
         sl, tp, r_dist = pos["stop_loss"], pos["take_profit"], pos["r_dist"]
+        fee_rate, slip_rate = self._effective_rates(symbol)
 
-        # 0. Stale trade time-stop: ONLY close if flat/losing (never kill a winning runner!)
-        max_stale_h = self.cfg.get("max_stale_hours", 144)
+        max_stale_h = self.cfg.get("max_stale_hours", 36)
         unrl_pnl = (bar_close - pos["entry_price"]) * pos["qty"] * mult
         if not pos["partial_taken"] and unrl_pnl <= 0 and (bar_time - pos["open_time"]) >= max_stale_h * 3600 * 1000:
             self.close_position(symbol, bar_close, bar_time, "TIME_STOP")
             return
 
-        # 1. Gap-safe Stop Loss check
         if side == "LONG" and bar_low <= sl:
             fill_px = min(bar_open, sl)
             self.close_position(symbol, fill_px, bar_time, "TRAILING_SL" if pos["partial_taken"] else "STOP_LOSS")
@@ -282,20 +333,18 @@ class PortfolioBroker:
             self.close_position(symbol, fill_px, bar_time, "TRAILING_SL" if pos["partial_taken"] else "STOP_LOSS")
             return
 
-        # 2. Full Take Profit
         if (side == "LONG" and bar_high >= tp) or (side == "SHORT" and bar_low <= tp):
             self.close_position(symbol, tp, bar_time, "TAKE_PROFIT")
             return
 
-        # 3. Partial TP -> bank 35%, move SL to breakeven (frees Portfolio Heat & keeps 65% runner!)
         partial_lvl = pos["entry_price"] + self.cfg["partial_tp_r"] * r_dist if side == "LONG" else pos["entry_price"] - self.cfg["partial_tp_r"] * r_dist
         if not pos["partial_taken"]:
             if (side == "LONG" and bar_high >= partial_lvl) or (side == "SHORT" and bar_low <= partial_lvl):
-                part_frac = float(self.cfg.get("partial_tp_frac", 0.40))
+                part_frac = float(self.cfg.get("partial_tp_frac", 0.30))
                 part_qty = pos["qty"] * part_frac
-                fee = partial_lvl * part_qty * self.cfg["fee_rate"]
+                fee = partial_lvl * part_qty * fee_rate
                 part_pnl = (partial_lvl - pos["entry_price"]) * part_qty * mult - fee
-                be_buf = 2.0 * (self.cfg["fee_rate"] + self.cfg["slippage_rate"]) + 0.001
+                be_buf = 2.0 * (fee_rate + slip_rate) + 0.0005
                 be_sl = pos["entry_price"] * (1.0 + be_buf if side == "LONG" else 1.0 - be_buf)
                 self.conn.execute("UPDATE account SET cash = cash + ? WHERE id = 1", (part_pnl,))
                 self.conn.execute(
@@ -305,7 +354,6 @@ class PortfolioBroker:
                 self.conn.commit()
                 pos = self.get_open_position(symbol)
 
-        # 4. ATR runner trailing stop after partial taken
         if pos and pos["partial_taken"] and atr > 0:
             trail = self.cfg["trail_atr_mult"] * atr
             if side == "LONG":

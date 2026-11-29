@@ -119,6 +119,7 @@ async def run_episode(
     poll_open_without_news: bool = False,
     on_event: Optional[Callable[[dict], None]] = None,
     cancel_event: Optional[threading.Event] = None,
+    exec_interval: str = "4h",
 ) -> dict:
     start_bal = cfg["market"]["starting_balance"]
     risk_cfg = cfg["risk"]
@@ -215,6 +216,7 @@ async def run_episode(
                         ai_broker.get_equity(last_prices) if last_prices else start_bal,
                         anonymize=anonymize,
                         price_scale=scales[sym],
+                        exec_interval=exec_interval,
                     )
                     pkgs[sym] = pkg
                     last_prices[sym] = pkg["raw_price"]
@@ -499,6 +501,7 @@ async def main():
     p.add_argument("--poll-open", action="store_true", help="Also poll D1 on open positions even without headlines")
     p.add_argument("--max-llm-calls", type=int, default=20)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--exec-interval", choices=["15m", "1h", "4h"], default="4h")
     args = p.parse_args()
 
     app_cfg = load_config()
@@ -517,6 +520,7 @@ async def main():
             mconn, cfg, symbols, s_ms, e_ms, label, args.step_hours, args.anonymize,
             args.decisions_only, args.max_llm_calls, args.seed, gate, team, llm_budget,
             ep_index=idx, ep_total=len(episodes), poll_open_without_news=args.poll_open,
+            exec_interval=args.exec_interval,
         )
         results.append(res)
 
