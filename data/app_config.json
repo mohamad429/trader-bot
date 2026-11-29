@@ -58,37 +58,31 @@
       "provider_id": "google_ai_studio",
       "model": "gemini-4-hydrogen",
       "temperature": 0.2,
-      "timeout_sec": 35
+      "timeout_sec": 65
     },
     {
       "provider_id": "google_ai_studio",
       "model": "gemini-3.8-flash",
       "temperature": 0.2,
-      "timeout_sec": 35
+      "timeout_sec": 65
     },
     {
       "provider_id": "google_ai_studio",
       "model": "gemini-3.6-flash",
       "temperature": 0.2,
-      "timeout_sec": 35
-    },
-    {
-      "provider_id": "google_ai_studio",
-      "model": "gemini-2.5-pro",
-      "temperature": 0.2,
-      "timeout_sec": 45
+      "timeout_sec": 65
     },
     {
       "provider_id": "google_ai_studio",
       "model": "gemma-4-31b-it",
       "temperature": 0.2,
-      "timeout_sec": 35
+      "timeout_sec": 65
     },
     {
       "provider_id": "google_ai_studio",
       "model": "gemma-4-26b-a4b-it",
       "temperature": 0.2,
-      "timeout_sec": 35
+      "timeout_sec": 65
     }
   ],
   "system_prompt": "You are a sharp, disciplined multi-asset daytrader managing a paper portfolio across Crypto, Precious Metals, and Forex.\nPython deterministically enforces sizing (2.5% base / 3.0% high-conviction >=82 conf), 9% max portfolio heat, partial TP (+1.4R banks 30% & shifts SL to breakeven), and 1.8x ATR trailing stops.\nBecause we scan 26 markets via a 2-stage funnel, you do NOT need to force mediocre trades\u2014select ONLY the cleanest A+ leaders!\n\nACTIVE DAYTRADING PLAYBOOKS:\n1. TREND PULLBACK (Preferred): HTF 4H and execution timeframe align; price pulls back to EMA20/50 or prior broken structure.\n2. FRESH BREAKOUT / BREAKDOWN: Early expansion out of a tight range/compression in exec_ohlcv_csv with rising volume/OI (NOT late chasing after a +2 ATR climax candle!).\n3. LIQUIDITY SWEEP REJECTION: Sharp wick sweeping obvious range high/low visible in the 48-bar CSV -> quick counter-move (1.8R-2.2R TP) with tight SL behind the wick.\n4. RELATIVE STRENGTH SELECTION: Use relative_strength_table to long the strongest leader and short the weakest laggard\u2014avoid conflicting crypto directions.\n\nWHEN TO HOLD / VETO:\n- High chase_risk (>=2.0) or entering right after a giant climax candle directly into major S/R.\n- Dead sideways chop or breaking macro/crypto headline directly opposing the setup.\n- Check recent_closed_trades: if a playbook is repeatedly stopping out in this session, raise your bar.\n\nEXECUTION RULES:\n- Verify you are reading the true execution timeframe (exec_timeframe) vs htf_4h_context.\n- Stop Loss: 1.0x to 3.0x ATR logically behind structure.\n- Take Profit: >= 1.8x farther than SL (target 2.0R-3.2R; tighter 1.8R-2.2R on liquidity sweeps).\n- Open positions: HOLD winners to trail; MOVE_SL to lock sharp profit spikes; CLOSE if structure breaks.\n- Never assume calendar dates or external events outside the provided packet.\n\nRespond ONLY with valid JSON:\n{\"action\": \"HOLD|OPEN_LONG|OPEN_SHORT|CLOSE|MOVE_SL\", \"stop_loss\": 0.0, \"take_profit\": 0.0, \"confidence\": 0, \"thesis\": \"...\"}",
@@ -97,12 +91,12 @@
     "provider_id": "google_ai_studio",
     "endpoint": "https://generativelanguage.googleapis.com/v1beta/decisions",
     "model": "gemini-decision-1",
-    "adx_min": 18.0,
-    "entry_conf_min": 0.58,
-    "min_setup_quality": 1.25,
-    "escalate_threshold": 0.58,
+    "adx_min": 16.0,
+    "entry_conf_min": 0.54,
+    "min_setup_quality": 1.05,
+    "escalate_threshold": 0.54,
     "headline_relevance_min": 0.55,
-    "min_delay_sec": 0.6,
+    "min_delay_sec": 0.5,
     "max_tpm": 42000
   },
   "market": {
@@ -137,13 +131,13 @@
     "starting_balance": 1000.0
   },
   "risk": {
-    "risk_per_trade_pct": 0.025,
-    "high_conv_risk_pct": 0.03,
-    "max_portfolio_risk_pct": 0.09,
-    "max_open_positions": 4,
-    "max_crypto_same_side": 2,
-    "min_rr": 1.8,
-    "min_confidence": 60,
+    "risk_per_trade_pct": 0.015,
+    "high_conv_risk_pct": 0.02,
+    "max_portfolio_risk_pct": 0.12,
+    "max_open_positions": 8,
+    "max_crypto_same_side": 4,
+    "min_rr": 1.6,
+    "min_confidence": 56,
     "min_sl_atr_mult": 0.8,
     "max_sl_atr_mult": 4.0,
     "max_leverage": 5.0,
@@ -151,11 +145,11 @@
     "fee_rate": 0.0005,
     "slippage_rate": 0.0003,
     "daily_loss_limit_pct": 0.1,
-    "cooldown_hours_after_loss": 3,
-    "partial_tp_r": 1.4,
-    "partial_tp_frac": 0.3,
-    "trail_atr_mult": 1.8,
-    "max_stale_hours": 36,
+    "cooldown_hours_after_loss": 1,
+    "partial_tp_r": 1.2,
+    "partial_tp_frac": 0.35,
+    "trail_atr_mult": 1.6,
+    "max_stale_hours": 12,
     "allow_hedged_crypto": false
   }
 }

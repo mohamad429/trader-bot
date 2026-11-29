@@ -383,6 +383,7 @@ async def run_decision_cycle(
     webhook_url: str,
     exec_interval: str = "1h",
     skip_kline_refresh: bool = False,
+    d1_fallback_min_qual: float = 0.0,
 ) -> str:
     app_cfg = load_config()
     legacy_cfg = to_legacy_cfg_dict(app_cfg)
@@ -619,7 +620,7 @@ async def run_decision_cycle(
             candidates_ranked.append((rank_score, sym, pkg, g, adx))
 
     candidates_ranked.sort(key=lambda x: x[0], reverse=True)
-    top_candidates = candidates_ranked[:6]
+    top_candidates = candidates_ranked[:8]
 
     # 5. Smart Wake-Up Gate: only spend an LLM request when actionable (saves 50%+ RPD!)
     last_llm_ms = int(get_state(broker, "last_llm_batch_ms", "0") or "0")
@@ -629,7 +630,8 @@ async def run_decision_cycle(
         or float(op["decision_1_scorecard"].get("event_risk_0_to_3", 0.0)) >= 2.0
         for op in open_for_batch
     )
-    open_periodic_due = bool(open_for_batch) and ((now_ms - last_llm_ms) >= 4 * 3_600_000)
+    periodic_h = 2 if exec_interval == "15m" else 4
+    open_periodic_due = bool(open_for_batch) and ((now_ms - last_llm_ms) >= periodic_h * 3_600_000)
     new_setup_ready = bool(top_candidates) and (not slots_full) and (not heat_full)
     should_call_llm = new_setup_ready or open_needs_llm or open_periodic_due
 
@@ -690,6 +692,31 @@ async def run_decision_cycle(
                         msg = f"EMERGENCY CLOSED {s_op} by D1 @ {fmt_px(px_op)} | PnL=${pnl:+.2f}"
                         action_notes.append(f"• {msg}")
                         await send_alert(webhook_url, f"D1 Emergency Exit: {s_op}", msg)
+                # Optional high-bar A+ D1 fallback during global AI Studio 503 outages (disabled when 0.0)
+                if d1_fallback_min_qual > 0.0:
+                    for _, sym, pkg, g, adx in top_candidates[:2]:
+                        if len(broker.get_open_positions()) >= max_open_pos:
+                            break
+                        sc_fb = g["scorecard"]
+                        if (
+                            float(sc_fb.get("setup_quality", 0.0)) >= d1_fallback_min_qual
+                            and float(sc_fb.get("d1_conf", 0.0)) >= 0.72
+                            and float(sc_fb.get("chase_risk", 3.0)) < 1.2
+                        ):
+                            live_px = prices.get(sym, pkg["raw_price"])
+                            raw_atr = pkg["raw_atr"]
+                            is_long = sc_fb["d1_choice"] == "open_long"
+                            act = "OPEN_LONG" if is_long else "OPEN_SHORT"
+                            sl_mult = float(sc_fb.get("sl_atr_mult", STOP_ATR_MAP.get(sc_fb["stop_style"], 1.7)))
+                            sl_dist = sl_mult * raw_atr
+                            rr_mult = 1.9 if sc_fb.get("playbook") == "liquidity_sweep" else 2.2
+                            sl = live_px - sl_dist if is_long else live_px + sl_dist
+                            tp = live_px + sl_dist * rr_mult if is_long else live_px - sl_dist * rr_mult
+                            thesis = f"D1-A+ Fallback [{sc_fb.get('playbook')}] (c={sc_fb['d1_conf']:.2f}, q={sc_fb['setup_quality']:.2f}, ch={sc_fb['chase_risk']:.1f})"
+                            ok, msg = broker.open_position(sym, act, live_px, sl, tp, int(sc_fb["d1_conf"] * 100), raw_atr, now_ms, thesis, prices, high_conviction=False)
+                            action_notes.append(f"• [D1-A+] {msg}")
+                            if ok:
+                                await send_alert(webhook_url, f"OPEN {sym} (D1-A+ Fallback)", f"{msg}\nThesis: {thesis}")
             else:
                 llm_today += 1
                 set_state(broker, "llm_calls_today", str(llm_today))
@@ -955,6 +982,7 @@ async def run_ci_tick(args):
                 webhook_url=webhook_url,
                 exec_interval=exec_iv,
                 skip_kline_refresh=True,
+                d1_fallback_min_qual=args.d1_fallback_min_qual,
             )
             set_state(broker, "last_eval_bucket", str(cur_bucket))
             summary_title = f"TraderBot {cadence_label} Desk ({fmt_ts(now_ms)})"
@@ -1158,6 +1186,7 @@ def main():
     p.add_argument("--spike-pct", type=float, default=0.025)
     p.add_argument("--max-daily-llm", type=int, default=24)
     p.add_argument("--decisions-only", action="store_true")
+    p.add_argument("--d1-fallback-min-qual", type=float, default=0.0, help="If >0, allow A+ D1 setups (qual>=val, conf>=0.72, chase<1.2) during global LLM 503 storms")
     p.add_argument("--flat-risk", action="store_true", default=False)
     p.add_argument("--webhook-url", default="")
     p.add_argument("--ci-tick", action="store_true")

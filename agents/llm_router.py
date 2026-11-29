@@ -372,24 +372,14 @@ class LLMRouter:
         """
         batch_prompt = (
             self.cfg.system_prompt
-            + "
-
-PORTFOLIO BATCH DESK MODE (SINGLE ATOMIC REVIEW):
-"
-            + f"- You are reviewing {len(open_positions)} OPEN position(s) and {len(candidates)} NEW candidate(s) simultaneously.
-"
-            + f"- Currently available new portfolio slots: {avail_slots} (plus any slot you free via CLOSE).
-"
-            + "- For OPEN positions, return HOLD, MOVE_SL (to tighten SL and lock profit), or CLOSE (if structure broke).
-"
-            + "- For NEW candidates, compare their 32-bar exec_ohlcv_csv, 16-bar htf4_ohlcv_csv, D1 chase_risk, funding/OI, and the cross-market relative_strength_table.
-"
-            + "- Pick ONLY the cleanest leader(s) for longs / weakest laggard(s) for shorts. Do NOT open opposite-direction correlated crypto trades at the same time!
-"
-            + "- Check recent_closed_trades to adapt to the current session.
-"
-            + 'Respond ONLY with valid JSON mapping each reviewed symbol to its decision:
-'
+            + "\n\nPORTFOLIO BATCH DESK MODE (SINGLE ATOMIC REVIEW):\n"
+            + f"- You are reviewing {len(open_positions)} OPEN position(s) and {len(candidates)} NEW candidate(s) simultaneously.\n"
+            + f"- Currently available new portfolio slots: {avail_slots} (plus any slot you free via CLOSE).\n"
+            + "- For OPEN positions, return HOLD, MOVE_SL (to tighten SL and lock profit), or CLOSE (if structure broke).\n"
+            + "- For NEW candidates, compare their 32-bar exec_ohlcv_csv, 16-bar htf4_ohlcv_csv, D1 chase_risk, funding/OI, and the cross-market relative_strength_table.\n"
+            + "- Pick ONLY the cleanest leader(s) for longs / weakest laggard(s) for shorts. Do NOT open opposite-direction correlated crypto trades at the same time!\n"
+            + "- Check recent_closed_trades to adapt to the current session.\n"
+            + 'Respond ONLY with valid JSON mapping each reviewed symbol to its decision:\n'
             + '{"decisions": {"SYMBOL": {"action": "HOLD|OPEN_LONG|OPEN_SHORT|CLOSE|MOVE_SL", '
             + '"stop_loss": 0.0, "take_profit": 0.0, "confidence": 0, "thesis": "2 concise sentences"}}}'
         )
@@ -427,7 +417,6 @@ PORTFOLIO BATCH DESK MODE (SINGLE ATOMIC REVIEW):
                 if provider.auth_type != "none" and not api_key and provider.kind in ("google_ai_studio", "openrouter"):
                     continue
 
-                # Give every model retries on transient 503/504 spikes
                 max_attempts = 3 if idx == 0 else 2
                 for attempt in range(max_attempts):
                     t0 = time.perf_counter()
@@ -492,7 +481,6 @@ PORTFOLIO BATCH DESK MODE (SINGLE ATOMIC REVIEW):
                         self.last_errors.append(f"{slot.model}: {type(e).__name__}: {_one_line(e, 55)}")
                         break
 
-            # If at least one model failed purely on transient 503/timeout, pause & run Round 2!
             if round_idx == 0 and transient_keys:
                 pause_s = 10.0 + random.uniform(1.0, 3.0)
                 self.log_cb(f"[LLM Round-1 503/timeout storm] waiting {pause_s:.1f}s before Round 2...")

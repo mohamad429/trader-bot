@@ -1,13 +1,17 @@
-name: Live Paper Trader (4H)
+name: Live Paper Trader (15m High-Freq Stress Test)
 
 on:
   schedule:
-    # 2 minutes past every 4H UTC candle close (00:02, 04:02, 08:02, 12:02, 16:02, 20:02 UTC)
-    - cron: "7,37 * * * *"
+    # Off-peak minutes (:03, :18, :33, :48) to dodge global :00 AI Studio 503 spikes
+    - cron: "3,18,33,48 * * * *"
   workflow_dispatch:
     inputs:
       force:
-        description: "Force decision scan even if this 4H bucket already ran"
+        description: "Force decision scan even if this 15m bucket already ran"
+        type: boolean
+        default: false
+      reset:
+        description: "RESET paper portfolio back to $1,000 (wipes live_portfolio.db!)"
         type: boolean
         default: false
       test_alert:
@@ -38,7 +42,7 @@ jobs:
       - name: Sync dependencies
         run: uv sync
 
-      - name: Run 4H paper trading tick
+      - name: Run 15m paper trading tick
         env:
           GEMINI_DECISIONS_API_KEY: ${{ secrets.GEMINI_DECISIONS_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -47,12 +51,15 @@ jobs:
         run: |
           EXTRA=""
           if [ "${{ inputs.force }}" = "true" ]; then
-            EXTRA="--force"
+            EXTRA="$EXTRA --force"
+          fi
+          if [ "${{ inputs.reset }}" = "true" ]; then
+            EXTRA="$EXTRA --reset --force"
           fi
           if [ "${{ inputs.test_alert }}" = "true" ]; then
             uv run python run_portfolio_live.py --test-alert
           fi
-          uv run python run_portfolio_live.py --ci-tick --interval-hours 1 --max-daily-llm 24 $EXTRA
+          uv run python run_portfolio_live.py --ci-tick --interval-minutes 15 --max-daily-llm 80 --d1-fallback-min-qual 1.65 $EXTRA
 
       - name: Save live ledger & status dashboard
         run: |
@@ -63,5 +70,3 @@ jobs:
             git commit -m "tick: $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push
           fi
-
-# trigger index

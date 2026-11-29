@@ -456,6 +456,6 @@ def build_trader_dossier(
         "last_bar_close_ms": int(last_exec["close_time"]),
         "ta_dossier": ta_dossier,
         "headlines": headlines,
-        "exec_ohlcv_csv": build_compact_ohlcv_csv(df_exec, max_bars=48, scale=s),
-        "htf4_ohlcv_csv": build_compact_ohlcv_csv(df_htf4, max_bars=24, scale=s),
+        "exec_ohlcv_csv": build_compact_ohlcv_csv(df_exec, max_bars=32, scale=s),
+        "htf4_ohlcv_csv": build_compact_ohlcv_csv(df_htf4, max_bars=16, scale=s),
     }

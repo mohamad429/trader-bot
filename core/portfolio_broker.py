@@ -228,7 +228,7 @@ class PortfolioBroker:
 
         fee_rate, slip_rate = self._effective_rates(symbol)
         rt_friction_pct = 2.0 * (fee_rate + slip_rate)
-        if (sl_dist / price) < (rt_friction_pct / 0.35):
+        if (sl_dist / price) < (rt_friction_pct / 0.45):
             return False, f"REJECT: SL {(sl_dist / price) * 100:.3f}% too small vs friction ({rt_friction_pct * 100:.3f}%)"
 
         target_risk_pct = self.cfg.get("high_conv_risk_pct", 0.03) if high_conviction else self.cfg["risk_per_trade_pct"]
