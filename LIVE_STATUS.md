@@ -1,20 +1,20 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 20:52 UTC`
+**Updated:** `2026-11-30 21:03 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$975.12** | **-2.49%** | $978.19 | $24.1 | 15 | 26.7% | 0.78 | 7.3% |
+| **$963.53** | **-3.65%** | $963.19 | $7.9 | 17 | 29.4% | 0.72 | 7.3% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `PAXGUSDT` | metals | **SHORT** | 3633.24 | 3621.38 | 3624.00 | 3599.08 | ✅ | **+9.55** |
-| `AUDUSD` | forex | **SHORT** | 0.66077 | 0.66154 | 0.66230 | 0.65790 | — | **-9.51** |
-| `GBPUSD` | forex | **SHORT** | 1.3037 | 1.3038 | 1.3058 | 1.3004 | — | **-1.15** |
+| `GBPUSD` | forex | **SHORT** | 1.3037 | 1.3036 | 1.3058 | 1.3004 | — | **-0.65** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-11-30 20:59 UTC | `AUDUSD` | SHORT | 0.66077 | 0.66237 | **-19.66** | `STOP_LOSS` | gemma-4-26b-a4b-it: High-volume upper rejection wick at local resistance aligns with 4H strong  |
+| 2026-11-30 20:54 UTC | `PAXGUSDT` | SHORT | 3633.24 | 3624.72 | **+7.61** | `TRAILING_SL` | gemma-4-31b-it: HTF 4H strong downtrend aligns with 15m pullback rejection at EMA50 and local r |
 | 2026-11-30 20:48 UTC | `SUIUSDT` | SHORT | 0.64721 | 0.65320 | **-3.17** | `LLM_CLOSE` | gemini-3.6-flash: Fresh 15m breakdown candle lost local consolidation support in alignment with |
 | 2026-11-30 14:09 UTC | `ARBUSDT` | SHORT | 0.10857 | 0.10663 | **+19.19** | `TAKE_PROFIT` | gemma-4-26b-a4b-it: Price rejected the 15m EMA20/50 area with a long upper wick, signaling a fa |
 | 2026-11-30 12:54 UTC | `INJUSDT` | SHORT | 5.9032 | 5.8618 | **+12.12** | `TRAILING_SL` | gemini-4-hydrogen: INJUSDT is the weakest crypto laggard on the relative strength table (-2.21% |
