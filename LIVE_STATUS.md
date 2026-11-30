@@ -1,20 +1,20 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 02:49 UTC`
+**Updated:** `2026-11-30 03:04 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$945.69** | **-5.43%** | $946.11 | $34.4 | 4 | 0.0% | 0.0 | 5.39% |
+| **$938.14** | **-6.19%** | $946.28 | $34.4 | 5 | 0.0% | 0.0 | 6.33% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `AUDUSD` | forex | **SHORT** | 0.66452 | 0.66431 | 0.66690 | 0.65820 | — | **+0.58** |
-| `OPUSDT` | crypto | **SHORT** | 0.06928 | 0.06890 | 0.06920 | 0.06550 | — | **+2.50** |
-| `ARBUSDT` | crypto | **SHORT** | 0.10997 | 0.11030 | 0.11120 | 0.10620 | — | **-5.47** |
+| `AUDUSD` | forex | **SHORT** | 0.66452 | 0.66461 | 0.66690 | 0.65820 | — | **-1.57** |
+| `ARBUSDT` | crypto | **SHORT** | 0.10997 | 0.11050 | 0.11120 | 0.10620 | — | **-8.30** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-11-30 02:54 UTC | `OPUSDT` | SHORT | 0.06928 | 0.06922 | **-0.08** | `STOP_LOSS` | gemini-3.6-flash: Strong 4H downtrend with a fresh 15m rejection candle at EMA20/50 resistance  |
 | 2026-11-30 02:48 UTC | `UNIUSDT` | SHORT | 4.6146 | 4.6644 | **-9.57** | `LLM_CLOSE` | gemini-3.6-flash: HTF and 15m trends align in a clear downtrend with price consolidating under  |
 | 2026-11-30 02:48 UTC | `AAVEUSDT` | SHORT | 91.6725 | 92.3177 | **-11.98** | `LLM_CLOSE` | gemini-3.6-flash: HTF downtrend confluence with 15m structure rejecting the EMA50 with elevated |
 | 2026-11-29 22:04 UTC | `GBPUSD` | SHORT | 1.3083 | 1.3116 | **-14.77** | `STOP_LOSS` | gemma-4-26b-a4b-it: High-volume rejection at 1.3102 resistance aligns with the strong 4H downtr |
