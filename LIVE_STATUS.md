@@ -1,19 +1,20 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 07:36 UTC`
+**Updated:** `2026-11-30 07:48 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$948.01** | **-5.20%** | $951.86 | $25.3 | 8 | 12.5% | 0.36 | 7.3% |
+| **$939.23** | **-6.08%** | $945.27 | $25.4 | 9 | 11.1% | 0.33 | 7.3% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `XAGUSDT` | metals | **LONG** | 44.4189 | 44.3000 | 43.9500 | 45.1500 | — | **-3.72** |
-| `SOLUSDT` | crypto | **LONG** | 71.8616 | 71.8400 | 71.3500 | 73.4500 | — | **-1.35** |
+| `XAGUSDT` | metals | **LONG** | 44.4189 | 44.2200 | 43.9500 | 45.1500 | — | **-5.98** |
+| `INJUSDT` | crypto | **SHORT** | 5.9852 | 5.9870 | 6.0350 | 5.8400 | — | **-1.17** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-11-30 07:48 UTC | `SOLUSDT` | LONG | 71.8616 | 71.6485 | **-6.70** | `LLM_CLOSE` | gemini-3.6-flash: SOL shows relative strength with 15m ADX at 24.8 and clean lower wick rejecti |
 | 2026-11-30 06:19 UTC | `INJUSDT` | SHORT | 6.1272 | 5.9418 | **+26.35** | `TAKE_PROFIT` | gemini-3.6-flash: INJUSDT is a clear crypto laggard showing a high-volume upper rejection wick  |
 | 2026-11-30 04:33 UTC | `AUDUSD` | SHORT | 0.66452 | 0.66511 | **-6.08** | `LLM_CLOSE` | gemini-3.6-flash: Daily macro downtrend aligns with a 15m rejection at the 0.6668 local resista |
 | 2026-11-30 03:18 UTC | `ARBUSDT` | SHORT | 0.10997 | 0.11093 | **-15.19** | `LLM_CLOSE` | gemini-3.6-flash: HTF and 15m align in a strong downtrend while price pulls back to test the 15 |
