@@ -1,19 +1,19 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 09:53 UTC`
+**Updated:** `2026-11-30 10:03 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$955.34** | **-4.47%** | $939.84 | $12.6 | 10 | 10.0% | 0.29 | 7.3% |
+| **$964.84** | **-3.52%** | $962.22 | $12.6 | 11 | 18.2% | 0.59 | 7.3% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `INJUSDT` | crypto | **SHORT** | 5.9852 | 5.8730 | 5.9132 | 5.8400 | ✅ | **+22.00** |
-| `AVAXUSDT` | crypto | **SHORT** | 6.3871 | 6.3980 | 6.4450 | 6.2850 | — | **-3.06** |
+| `AVAXUSDT` | crypto | **SHORT** | 6.3871 | 6.3750 | 6.4450 | 6.2850 | — | **+1.93** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-11-30 10:03 UTC | `INJUSDT` | SHORT | 5.9852 | 5.8418 | **+26.51** | `TAKE_PROFIT` | gemini-3.6-flash: INJ continues as the primary crypto laggard (-2.89% 24h) breaking down from a |
 | 2026-11-30 08:33 UTC | `XAGUSDT` | LONG | 44.4189 | 44.0912 | **-9.98** | `LLM_CLOSE` | gemini-3.6-flash: Strong bullish momentum on 4H aligned with a 15m pullback rejection candle of |
 | 2026-11-30 07:48 UTC | `SOLUSDT` | LONG | 71.8616 | 71.6485 | **-6.70** | `LLM_CLOSE` | gemini-3.6-flash: SOL shows relative strength with 15m ADX at 24.8 and clean lower wick rejecti |
 | 2026-11-30 06:19 UTC | `INJUSDT` | SHORT | 6.1272 | 5.9418 | **+26.35** | `TAKE_PROFIT` | gemini-3.6-flash: INJUSDT is a clear crypto laggard showing a high-volume upper rejection wick  |
