@@ -1,14 +1,14 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 13:36 UTC`
+**Updated:** `2026-11-30 13:48 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$973.69** | **-2.63%** | $959.55 | $12.5 | 13 | 23.1% | 0.62 | 7.3% |
+| **$974.55** | **-2.54%** | $964.57 | $0.0 | 13 | 23.1% | 0.62 | 7.3% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `ARBUSDT` | crypto | **SHORT** | 0.10857 | 0.10740 | 0.10960 | 0.10660 | — | **+13.49** |
+| `ARBUSDT` | crypto | **SHORT** | 0.10857 | 0.10730 | 0.10808 | 0.10660 | ✅ | **+14.35** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
