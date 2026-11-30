@@ -1,17 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 19:48 UTC`
+**Updated:** `2026-11-30 20:03 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$976.52** | **-2.35%** | $976.12 | $40.3 | 14 | 28.6% | 0.8 | 7.3% |
+| **$978.19** | **-2.18%** | $976.12 | $40.3 | 14 | 28.6% | 0.8 | 7.3% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `PAXGUSDT` | metals | **SHORT** | 3633.24 | 3624.48 | 3652.16 | 3599.08 | — | **+5.17** |
-| `AUDUSD` | forex | **SHORT** | 0.66077 | 0.66118 | 0.66230 | 0.65790 | — | **-5.70** |
-| `SUIUSDT` | crypto | **SHORT** | 0.64721 | 0.64540 | 0.65450 | 0.63300 | — | **+0.71** |
-| `GBPUSD` | forex | **SHORT** | 1.3037 | 1.3043 | 1.3058 | 1.3004 | — | **-3.05** |
+| `PAXGUSDT` | metals | **SHORT** | 3633.24 | 3623.39 | 3652.16 | 3599.08 | — | **+5.90** |
+| `AUDUSD` | forex | **SHORT** | 0.66077 | 0.66114 | 0.66230 | 0.65790 | — | **-5.27** |
+| `SUIUSDT` | crypto | **SHORT** | 0.64721 | 0.64640 | 0.65450 | 0.63300 | — | **+0.23** |
+| `GBPUSD` | forex | **SHORT** | 1.3037 | 1.3040 | 1.3058 | 1.3004 | — | **-2.06** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
