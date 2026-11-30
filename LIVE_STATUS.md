@@ -1,21 +1,21 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 20:33 UTC`
+**Updated:** `2026-11-30 20:52 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$981.05** | **-1.89%** | $981.21 | $27.6 | 14 | 28.6% | 0.8 | 7.3% |
+| **$975.12** | **-2.49%** | $978.19 | $24.1 | 15 | 26.7% | 0.78 | 7.3% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `PAXGUSDT` | metals | **SHORT** | 3633.24 | 3617.61 | 3627.79 | 3599.08 | ✅ | **+11.20** |
-| `AUDUSD` | forex | **SHORT** | 0.66077 | 0.66138 | 0.66230 | 0.65790 | — | **-7.82** |
-| `SUIUSDT` | crypto | **SHORT** | 0.64721 | 0.64730 | 0.65450 | 0.63300 | — | **-0.20** |
-| `GBPUSD` | forex | **SHORT** | 1.3037 | 1.3039 | 1.3058 | 1.3004 | — | **-1.53** |
+| `PAXGUSDT` | metals | **SHORT** | 3633.24 | 3621.38 | 3624.00 | 3599.08 | ✅ | **+9.55** |
+| `AUDUSD` | forex | **SHORT** | 0.66077 | 0.66154 | 0.66230 | 0.65790 | — | **-9.51** |
+| `GBPUSD` | forex | **SHORT** | 1.3037 | 1.3038 | 1.3058 | 1.3004 | — | **-1.15** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-11-30 20:48 UTC | `SUIUSDT` | SHORT | 0.64721 | 0.65320 | **-3.17** | `LLM_CLOSE` | gemini-3.6-flash: Fresh 15m breakdown candle lost local consolidation support in alignment with |
 | 2026-11-30 14:09 UTC | `ARBUSDT` | SHORT | 0.10857 | 0.10663 | **+19.19** | `TAKE_PROFIT` | gemma-4-26b-a4b-it: Price rejected the 15m EMA20/50 area with a long upper wick, signaling a fa |
 | 2026-11-30 12:54 UTC | `INJUSDT` | SHORT | 5.9032 | 5.8618 | **+12.12** | `TRAILING_SL` | gemini-4-hydrogen: INJUSDT is the weakest crypto laggard on the relative strength table (-2.21% |
 | 2026-11-30 10:18 UTC | `AVAXUSDT` | SHORT | 6.3871 | 6.4489 | **-14.83** | `STOP_LOSS` | gemini-3.6-flash: Strong 4H downtrend aligned with broader crypto market weakness following mul |
