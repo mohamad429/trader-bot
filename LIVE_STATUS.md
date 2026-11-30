@@ -1,19 +1,19 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 12:53 UTC`
+**Updated:** `2026-11-30 13:03 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$971.29** | **-2.87%** | $953.62 | $12.5 | 12 | 16.7% | 0.5 | 7.3% |
+| **$968.84** | **-3.12%** | $959.55 | $12.5 | 13 | 23.1% | 0.62 | 7.3% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `ARBUSDT` | crypto | **SHORT** | 0.10857 | 0.10800 | 0.10960 | 0.10660 | — | **+6.22** |
-| `INJUSDT` | crypto | **SHORT** | 5.9032 | 5.8330 | 5.8600 | 5.6960 | ✅ | **+16.99** |
+| `ARBUSDT` | crypto | **SHORT** | 0.10857 | 0.10780 | 0.10960 | 0.10660 | — | **+8.64** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-11-30 12:54 UTC | `INJUSDT` | SHORT | 5.9032 | 5.8618 | **+12.12** | `TRAILING_SL` | gemini-4-hydrogen: INJUSDT is the weakest crypto laggard on the relative strength table (-2.21% |
 | 2026-11-30 10:18 UTC | `AVAXUSDT` | SHORT | 6.3871 | 6.4489 | **-14.83** | `STOP_LOSS` | gemini-3.6-flash: Strong 4H downtrend aligned with broader crypto market weakness following mul |
 | 2026-11-30 10:03 UTC | `INJUSDT` | SHORT | 5.9852 | 5.8418 | **+26.51** | `TAKE_PROFIT` | gemini-3.6-flash: INJ continues as the primary crypto laggard (-2.89% 24h) breaking down from a |
 | 2026-11-30 08:33 UTC | `XAGUSDT` | LONG | 44.4189 | 44.0912 | **-9.98** | `LLM_CLOSE` | gemini-3.6-flash: Strong bullish momentum on 4H aligned with a 15m pullback rejection candle of |
