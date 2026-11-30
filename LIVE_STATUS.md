@@ -1,18 +1,18 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 02:05 UTC`
+**Updated:** `2026-11-30 02:19 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$988.12** | **-1.19%** | $966.50 | $79.7 | 2 | 0.0% | 0.0 | 4.35% |
+| **$1,001.49** | **+0.15%** | $966.50 | $65.7 | 2 | 0.0% | 0.0 | 4.35% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `AUDUSD` | forex | **SHORT** | 0.66452 | 0.66352 | 0.66690 | 0.65820 | — | **+6.23** |
-| `OPUSDT` | crypto | **SHORT** | 0.06928 | 0.06890 | 0.07120 | 0.06550 | — | **+2.50** |
-| `AAVEUSDT` | crypto | **SHORT** | 91.6725 | 91.1700 | 92.7500 | 89.2000 | — | **+7.42** |
-| `ARBUSDT` | crypto | **SHORT** | 0.10997 | 0.10970 | 0.11120 | 0.10620 | — | **+2.99** |
-| `UNIUSDT` | crypto | **SHORT** | 4.6146 | 4.6160 | 4.6930 | 4.4900 | — | **-0.65** |
+| `AUDUSD` | forex | **SHORT** | 0.66452 | 0.66410 | 0.66690 | 0.65820 | — | **+2.08** |
+| `OPUSDT` | crypto | **SHORT** | 0.06928 | 0.06790 | 0.06920 | 0.06550 | — | **+9.77** |
+| `AAVEUSDT` | crypto | **SHORT** | 91.6725 | 91.0600 | 92.7500 | 89.2000 | — | **+9.21** |
+| `ARBUSDT` | crypto | **SHORT** | 0.10997 | 0.10920 | 0.11120 | 0.10620 | — | **+10.05** |
+| `UNIUSDT` | crypto | **SHORT** | 4.6146 | 4.6080 | 4.6930 | 4.4900 | — | **+0.76** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
