@@ -1,19 +1,19 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 22:03 UTC`
+**Updated:** `2026-11-30 22:18 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$944.63** | **-5.54%** | $962.43 | $25.2 | 17 | 29.4% | 0.72 | 7.3% |
+| **$944.79** | **-5.52%** | $943.91 | $7.9 | 18 | 27.8% | 0.62 | 7.3% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `GBPUSD` | forex | **SHORT** | 1.3037 | 1.3041 | 1.3058 | 1.3004 | — | **-2.52** |
-| `INJUSDT` | crypto | **SHORT** | 5.8922 | 5.9560 | 5.9600 | 5.7700 | — | **-17.03** |
+| `GBPUSD` | forex | **SHORT** | 1.3037 | 1.3035 | 1.3058 | 1.3004 | — | **-0.12** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-11-30 22:04 UTC | `INJUSDT` | SHORT | 5.8922 | 5.9618 | **-19.27** | `STOP_LOSS` | gemma-4-26b-a4b-it: INJ is a primary crypto laggard in a 4H downtrend, currently showing clear  |
 | 2026-11-30 20:59 UTC | `AUDUSD` | SHORT | 0.66077 | 0.66237 | **-19.66** | `STOP_LOSS` | gemma-4-26b-a4b-it: High-volume upper rejection wick at local resistance aligns with 4H strong  |
 | 2026-11-30 20:54 UTC | `PAXGUSDT` | SHORT | 3633.24 | 3624.72 | **+7.61** | `TRAILING_SL` | gemma-4-31b-it: HTF 4H strong downtrend aligns with 15m pullback rejection at EMA50 and local r |
 | 2026-11-30 20:48 UTC | `SUIUSDT` | SHORT | 0.64721 | 0.65320 | **-3.17** | `LLM_CLOSE` | gemini-3.6-flash: Fresh 15m breakdown candle lost local consolidation support in alignment with |
