@@ -1,14 +1,14 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 09:03 UTC`
+**Updated:** `2026-11-30 09:19 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$949.64** | **-5.04%** | $940.53 | $0.0 | 10 | 10.0% | 0.29 | 7.3% |
+| **$956.81** | **-4.32%** | $940.53 | $0.0 | 10 | 10.0% | 0.29 | 7.3% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `INJUSDT` | crypto | **SHORT** | 5.9852 | 5.9280 | 5.9726 | 5.8400 | ✅ | **+13.25** |
+| `INJUSDT` | crypto | **SHORT** | 5.9852 | 5.8830 | 5.9515 | 5.8400 | ✅ | **+20.41** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
