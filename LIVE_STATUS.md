@@ -1,18 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 10:03 UTC`
+**Updated:** `2026-11-30 10:18 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$964.84** | **-3.52%** | $962.22 | $12.6 | 11 | 18.2% | 0.59 | 7.3% |
+| **$948.09** | **-5.19%** | $948.09 | $0.0 | 12 | 16.7% | 0.5 | 7.3% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `AVAXUSDT` | crypto | **SHORT** | 6.3871 | 6.3750 | 6.4450 | 6.2850 | — | **+1.93** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-11-30 10:18 UTC | `AVAXUSDT` | SHORT | 6.3871 | 6.4489 | **-14.83** | `STOP_LOSS` | gemini-3.6-flash: Strong 4H downtrend aligned with broader crypto market weakness following mul |
 | 2026-11-30 10:03 UTC | `INJUSDT` | SHORT | 5.9852 | 5.8418 | **+26.51** | `TAKE_PROFIT` | gemini-3.6-flash: INJ continues as the primary crypto laggard (-2.89% 24h) breaking down from a |
 | 2026-11-30 08:33 UTC | `XAGUSDT` | LONG | 44.4189 | 44.0912 | **-9.98** | `LLM_CLOSE` | gemini-3.6-flash: Strong bullish momentum on 4H aligned with a 15m pullback rejection candle of |
 | 2026-11-30 07:48 UTC | `SOLUSDT` | LONG | 71.8616 | 71.6485 | **-6.70** | `LLM_CLOSE` | gemini-3.6-flash: SOL shows relative strength with 15m ADX at 24.8 and clean lower wick rejecti |
