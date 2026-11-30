@@ -1,19 +1,19 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-11-30 03:04 UTC`
+**Updated:** `2026-11-30 03:19 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$938.14** | **-6.19%** | $946.28 | $34.4 | 5 | 0.0% | 0.0 | 6.33% |
+| **$928.23** | **-7.18%** | $931.86 | $17.0 | 6 | 0.0% | 0.0 | 7.19% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `AUDUSD` | forex | **SHORT** | 0.66452 | 0.66461 | 0.66690 | 0.65820 | — | **-1.57** |
-| `ARBUSDT` | crypto | **SHORT** | 0.10997 | 0.11050 | 0.11120 | 0.10620 | — | **-8.30** |
+| `AUDUSD` | forex | **SHORT** | 0.66452 | 0.66503 | 0.66690 | 0.65820 | — | **-4.58** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-11-30 03:18 UTC | `ARBUSDT` | SHORT | 0.10997 | 0.11093 | **-15.19** | `LLM_CLOSE` | gemini-3.6-flash: HTF and 15m align in a strong downtrend while price pulls back to test the 15 |
 | 2026-11-30 02:54 UTC | `OPUSDT` | SHORT | 0.06928 | 0.06922 | **-0.08** | `STOP_LOSS` | gemini-3.6-flash: Strong 4H downtrend with a fresh 15m rejection candle at EMA20/50 resistance  |
 | 2026-11-30 02:48 UTC | `UNIUSDT` | SHORT | 4.6146 | 4.6644 | **-9.57** | `LLM_CLOSE` | gemini-3.6-flash: HTF and 15m trends align in a clear downtrend with price consolidating under  |
 | 2026-11-30 02:48 UTC | `AAVEUSDT` | SHORT | 91.6725 | 92.3177 | **-11.98** | `LLM_CLOSE` | gemini-3.6-flash: HTF downtrend confluence with 15m structure rejecting the EMA50 with elevated |
