@@ -1,18 +1,18 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 12:19 UTC`
+**Updated:** `2026-12-01 12:35 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$891.26** | **-10.87%** | $891.04 | $59.8 | 26 | 30.8% | 0.5 | 12.12% |
+| **$886.18** | **-11.38%** | $891.04 | $59.8 | 26 | 30.8% | 0.5 | 12.12% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `BCHUSDT` | crypto | **LONG** | 215.76 | 215.90 | 213.68 | 220.15 | — | **+0.16** |
-| `INJUSDT` | crypto | **LONG** | 6.2379 | 6.2480 | 6.1450 | 6.4100 | — | **+0.94** |
-| `UNIUSDT` | crypto | **LONG** | 4.9565 | 4.9640 | 4.8850 | 5.0800 | — | **+0.87** |
-| `AVAXUSDT` | crypto | **LONG** | 6.6620 | 6.6530 | 6.6300 | 6.7261 | — | **-4.08** |
-| `XAGUSDT` | metals | **LONG** | 44.5089 | 44.5000 | 44.0200 | 45.3300 | — | **-0.57** |
+| `BCHUSDT` | crypto | **LONG** | 215.76 | 215.50 | 213.68 | 220.15 | — | **-2.13** |
+| `INJUSDT` | crypto | **LONG** | 6.2379 | 6.2590 | 6.1450 | 6.4100 | — | **+2.41** |
+| `UNIUSDT` | crypto | **LONG** | 4.9565 | 4.9600 | 4.8850 | 5.0800 | — | **+0.18** |
+| `AVAXUSDT` | crypto | **LONG** | 6.6620 | 6.6430 | 6.6300 | 6.7261 | — | **-7.39** |
+| `XAGUSDT` | metals | **LONG** | 44.5089 | 44.4900 | 44.0200 | 45.3300 | — | **-0.82** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
