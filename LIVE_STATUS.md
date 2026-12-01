@@ -1,22 +1,22 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 13:05 UTC`
+**Updated:** `2026-12-01 13:20 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$882.72** | **-11.73%** | $891.04 | $59.8 | 26 | 30.8% | 0.5 | 12.12% |
+| **$875.31** | **-12.47%** | $878.68 | $49.2 | 27 | 29.6% | 0.47 | 12.6% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `BCHUSDT` | crypto | **LONG** | 215.76 | 215.80 | 213.68 | 220.15 | — | **-0.42** |
-| `INJUSDT` | crypto | **LONG** | 6.2379 | 6.2570 | 6.1450 | 6.4100 | — | **+2.14** |
-| `UNIUSDT` | crypto | **LONG** | 4.9565 | 4.9580 | 4.8850 | 5.0800 | — | **-0.17** |
-| `AVAXUSDT` | crypto | **LONG** | 6.6620 | 6.6400 | 6.6300 | 6.7261 | — | **-8.38** |
+| `BCHUSDT` | crypto | **LONG** | 215.76 | 215.90 | 213.68 | 220.15 | — | **+0.16** |
+| `INJUSDT` | crypto | **LONG** | 6.2379 | 6.2430 | 6.1450 | 6.4100 | — | **+0.27** |
+| `UNIUSDT` | crypto | **LONG** | 4.9565 | 4.9520 | 4.8850 | 5.0800 | — | **-1.20** |
 | `XAGUSDT` | metals | **LONG** | 44.5089 | 44.3500 | 44.0200 | 45.3300 | — | **-4.39** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-01 13:14 UTC | `AVAXUSDT` | LONG | 6.6620 | 6.6280 | **-13.46** | `STOP_LOSS` | D1-A+ Fallback [trend_pullback] (c=0.73, q=1.65, ch=0.8) |
 | 2026-12-01 10:03 UTC | `LINKUSDT` | LONG | 9.3658 | 9.3292 | **-8.29** | `LLM_CLOSE` | gemini-3.6-flash: Clean trend pullback rejection candle (+1.04 ATR) bouncing directly off 15m E |
 | 2026-12-01 09:54 UTC | `SOLUSDT` | LONG | 73.3520 | 73.4840 | **+4.98** | `TRAILING_SL` | D1-A+ Fallback [trend_pullback] (c=0.83, q=1.75, ch=0.5) |
 | 2026-12-01 09:29 UTC | `BNBUSDT` | LONG | 562.35 | 563.91 | **+6.07** | `TRAILING_SL` | gemini-3.6-flash: BNB rejected the 15m EMA20/50 pullback level with a strong bullish engulfing  |
@@ -36,4 +36,3 @@
 | 2026-11-30 08:33 UTC | `XAGUSDT` | LONG | 44.4189 | 44.0912 | **-9.98** | `LLM_CLOSE` | gemini-3.6-flash: Strong bullish momentum on 4H aligned with a 15m pullback rejection candle of |
 | 2026-11-30 07:48 UTC | `SOLUSDT` | LONG | 71.8616 | 71.6485 | **-6.70** | `LLM_CLOSE` | gemini-3.6-flash: SOL shows relative strength with 15m ADX at 24.8 and clean lower wick rejecti |
 | 2026-11-30 06:19 UTC | `INJUSDT` | SHORT | 6.1272 | 5.9418 | **+26.35** | `TAKE_PROFIT` | gemini-3.6-flash: INJUSDT is a clear crypto laggard showing a high-volume upper rejection wick  |
-| 2026-11-30 04:33 UTC | `AUDUSD` | SHORT | 0.66452 | 0.66511 | **-6.08** | `LLM_CLOSE` | gemini-3.6-flash: Daily macro downtrend aligns with a 15m rejection at the 0.6668 local resista |
