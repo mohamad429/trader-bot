@@ -1,22 +1,22 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 08:22 UTC`
+**Updated:** `2026-12-01 08:35 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$891.03** | **-10.90%** | $900.48 | $46.2 | 21 | 23.8% | 0.48 | 11.03% |
+| **$886.23** | **-11.38%** | $888.70 | $34.4 | 23 | 26.1% | 0.47 | 11.51% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `BNBUSDT` | crypto | **LONG** | 562.35 | 562.74 | 558.30 | 569.60 | — | **+0.31** |
-| `UNIUSDT` | crypto | **LONG** | 4.9135 | 4.9290 | 4.9238 | 5.0083 | ✅ | **+6.73** |
-| `BCHUSDT` | crypto | **LONG** | 215.76 | 215.30 | 213.68 | 220.15 | — | **-3.27** |
-| `ARBUSDT` | crypto | **LONG** | 0.11724 | 0.11680 | 0.11619 | 0.11942 | — | **-5.59** |
-| `SOLUSDT` | crypto | **LONG** | 73.3520 | 73.1600 | 72.9745 | 74.1121 | — | **-6.67** |
+| `BNBUSDT` | crypto | **LONG** | 562.35 | 563.37 | 558.30 | 569.60 | — | **+2.09** |
+| `BCHUSDT` | crypto | **LONG** | 215.76 | 215.40 | 213.68 | 220.15 | — | **-2.70** |
+| `SOLUSDT` | crypto | **LONG** | 73.3520 | 73.2400 | 72.9745 | 74.1121 | — | **-4.34** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-01 08:24 UTC | `ARBUSDT` | LONG | 0.11724 | 0.11616 | **-13.53** | `STOP_LOSS` | D1-A+ Fallback [trend_pullback] (c=0.72, q=1.88, ch=0.9) |
+| 2026-12-01 08:19 UTC | `UNIUSDT` | LONG | 4.9135 | 4.9223 | **+5.18** | `TRAILING_SL` | D1-A+ Fallback [trend_pullback] (c=0.74, q=1.70, ch=0.5) |
 | 2026-12-01 02:33 UTC | `GBPUSD` | SHORT | 1.3037 | 1.3052 | **-7.62** | `LLM_CLOSE` | gemini-3.6-flash: GBPUSD is pulling back into the 15m EMA50 resistance within a very strong 4H  |
 | 2026-12-01 01:54 UTC | `AUDUSD` | SHORT | 0.66153 | 0.66357 | **-18.48** | `STOP_LOSS` | gemma-4-26b-a4b-it: Price rejected the recent high with high-volume upper wicks, signaling a fa |
 | 2026-11-30 23:18 UTC | `BTCUSDT` | SHORT | 58832.44 | 59790.18 | **-19.28** | `STOP_LOSS` | gemma-4-26b-a4b-it: Liquidity sweep of recent 15m highs with a large rejection wick. High-convi |
@@ -35,5 +35,3 @@
 | 2026-11-30 03:18 UTC | `ARBUSDT` | SHORT | 0.10997 | 0.11093 | **-15.19** | `LLM_CLOSE` | gemini-3.6-flash: HTF and 15m align in a strong downtrend while price pulls back to test the 15 |
 | 2026-11-30 02:54 UTC | `OPUSDT` | SHORT | 0.06928 | 0.06922 | **-0.08** | `STOP_LOSS` | gemini-3.6-flash: Strong 4H downtrend with a fresh 15m rejection candle at EMA20/50 resistance  |
 | 2026-11-30 02:48 UTC | `UNIUSDT` | SHORT | 4.6146 | 4.6644 | **-9.57** | `LLM_CLOSE` | gemini-3.6-flash: HTF and 15m trends align in a clear downtrend with price consolidating under  |
-| 2026-11-30 02:48 UTC | `AAVEUSDT` | SHORT | 91.6725 | 92.3177 | **-11.98** | `LLM_CLOSE` | gemini-3.6-flash: HTF downtrend confluence with 15m structure rejecting the EMA50 with elevated |
-| 2026-11-29 22:04 UTC | `GBPUSD` | SHORT | 1.3083 | 1.3116 | **-14.77** | `STOP_LOSS` | gemma-4-26b-a4b-it: High-volume rejection at 1.3102 resistance aligns with the strong 4H downtr |
