@@ -1,18 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 02:20 UTC`
+**Updated:** `2026-12-01 02:34 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$901.51** | **-9.85%** | $906.16 | $7.9 | 20 | 25.0% | 0.5 | 9.98% |
+| **$899.53** | **-10.05%** | $899.53 | $0.0 | 21 | 23.8% | 0.48 | 10.03% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `GBPUSD` | forex | **SHORT** | 1.3037 | 1.3049 | 1.3058 | 1.3004 | — | **-5.64** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-01 02:33 UTC | `GBPUSD` | SHORT | 1.3037 | 1.3052 | **-7.62** | `LLM_CLOSE` | gemini-3.6-flash: GBPUSD is pulling back into the 15m EMA50 resistance within a very strong 4H  |
 | 2026-12-01 01:54 UTC | `AUDUSD` | SHORT | 0.66153 | 0.66357 | **-18.48** | `STOP_LOSS` | gemma-4-26b-a4b-it: Price rejected the recent high with high-volume upper wicks, signaling a fa |
 | 2026-11-30 23:18 UTC | `BTCUSDT` | SHORT | 58832.44 | 59790.18 | **-19.28** | `STOP_LOSS` | gemma-4-26b-a4b-it: Liquidity sweep of recent 15m highs with a large rejection wick. High-convi |
 | 2026-11-30 22:04 UTC | `INJUSDT` | SHORT | 5.8922 | 5.9618 | **-19.27** | `STOP_LOSS` | gemma-4-26b-a4b-it: INJ is a primary crypto laggard in a 4H downtrend, currently showing clear  |
@@ -32,4 +31,3 @@
 | 2026-11-30 02:48 UTC | `UNIUSDT` | SHORT | 4.6146 | 4.6644 | **-9.57** | `LLM_CLOSE` | gemini-3.6-flash: HTF and 15m trends align in a clear downtrend with price consolidating under  |
 | 2026-11-30 02:48 UTC | `AAVEUSDT` | SHORT | 91.6725 | 92.3177 | **-11.98** | `LLM_CLOSE` | gemini-3.6-flash: HTF downtrend confluence with 15m structure rejecting the EMA50 with elevated |
 | 2026-11-29 22:04 UTC | `GBPUSD` | SHORT | 1.3083 | 1.3116 | **-14.77** | `STOP_LOSS` | gemma-4-26b-a4b-it: High-volume rejection at 1.3102 resistance aligns with the strong 4H downtr |
-| 2026-11-29 21:03 UTC | `XRPUSDT` | LONG | 0.94508 | 0.93842 | **-15.61** | `STOP_LOSS` | gemma-4-31b-it: 15m Trend Pullback with high-volume lower wick rejection at local support. Alig |
