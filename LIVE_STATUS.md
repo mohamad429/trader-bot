@@ -1,18 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 14:06 UTC`
+**Updated:** `2026-12-01 14:20 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$846.65** | **-15.33%** | $850.88 | $12.3 | 30 | 26.7% | 0.42 | 15.46% |
+| **$837.88** | **-16.21%** | $837.88 | $0.0 | 31 | 25.8% | 0.4 | 16.34% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `UNIUSDT` | crypto | **LONG** | 4.9565 | 4.9320 | 4.8850 | 5.0800 | — | **-4.65** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-01 14:14 UTC | `UNIUSDT` | LONG | 4.9565 | 4.8835 | **-13.43** | `STOP_LOSS` | gemini-4-hydrogen: UNIUSDT is a top crypto relative strength leader (+5.82% 24h, +0.28% 1h) exe |
 | 2026-12-01 13:48 UTC | `INJUSDT` | LONG | 6.2379 | 6.1791 | **-8.69** | `LLM_CLOSE` | gemini-4-hydrogen: INJUSDT is a top-3 relative strength leader (+6.54% 24h) pulling back lightl |
 | 2026-12-01 13:48 UTC | `BCHUSDT` | LONG | 215.76 | 214.74 | **-7.12** | `LLM_CLOSE` | D1-A+ Fallback [trend_pullback] (c=0.85, q=1.89, ch=0.6) |
 | 2026-12-01 13:39 UTC | `XAGUSDT` | LONG | 44.5089 | 44.0112 | **-13.37** | `STOP_LOSS` | gemini-4-hydrogen: XAGUSDT leads precious metals (+1.42% 24h, +1.39% 4h) with aligned 4H bullis |
@@ -32,4 +31,3 @@
 | 2026-11-30 14:09 UTC | `ARBUSDT` | SHORT | 0.10857 | 0.10663 | **+19.19** | `TAKE_PROFIT` | gemma-4-26b-a4b-it: Price rejected the 15m EMA20/50 area with a long upper wick, signaling a fa |
 | 2026-11-30 12:54 UTC | `INJUSDT` | SHORT | 5.9032 | 5.8618 | **+12.12** | `TRAILING_SL` | gemini-4-hydrogen: INJUSDT is the weakest crypto laggard on the relative strength table (-2.21% |
 | 2026-11-30 10:18 UTC | `AVAXUSDT` | SHORT | 6.3871 | 6.4489 | **-14.83** | `STOP_LOSS` | gemini-3.6-flash: Strong 4H downtrend aligned with broader crypto market weakness following mul |
-| 2026-11-30 10:03 UTC | `INJUSDT` | SHORT | 5.9852 | 5.8418 | **+26.51** | `TAKE_PROFIT` | gemini-3.6-flash: INJ continues as the primary crypto laggard (-2.89% 24h) breaking down from a |
