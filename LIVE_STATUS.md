@@ -1,5 +1,5 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 03:33 UTC`
+**Updated:** `2026-12-01 03:48 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
