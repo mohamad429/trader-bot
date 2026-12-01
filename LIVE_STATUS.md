@@ -1,20 +1,20 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 09:48 UTC`
+**Updated:** `2026-12-01 10:06 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$910.74** | **-8.93%** | $898.97 | $27.4 | 24 | 29.2% | 0.5 | 11.71% |
+| **$895.81** | **-10.42%** | $893.32 | $11.9 | 26 | 30.8% | 0.5 | 11.71% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `BCHUSDT` | crypto | **LONG** | 215.76 | 216.60 | 213.68 | 220.15 | — | **+4.16** |
-| `SOLUSDT` | crypto | **LONG** | 73.3520 | 73.7000 | 73.5060 | 74.1121 | ✅ | **+9.77** |
-| `LINKUSDT` | crypto | **LONG** | 9.3658 | 9.3680 | 9.2800 | 9.5400 | — | **-0.45** |
+| `BCHUSDT` | crypto | **LONG** | 215.76 | 216.20 | 213.68 | 220.15 | — | **+1.87** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-01 10:03 UTC | `LINKUSDT` | LONG | 9.3658 | 9.3292 | **-8.29** | `LLM_CLOSE` | gemini-3.6-flash: Clean trend pullback rejection candle (+1.04 ATR) bouncing directly off 15m E |
+| 2026-12-01 09:54 UTC | `SOLUSDT` | LONG | 73.3520 | 73.4840 | **+4.98** | `TRAILING_SL` | D1-A+ Fallback [trend_pullback] (c=0.83, q=1.75, ch=0.5) |
 | 2026-12-01 09:29 UTC | `BNBUSDT` | LONG | 562.35 | 563.91 | **+6.07** | `TRAILING_SL` | gemini-3.6-flash: BNB rejected the 15m EMA20/50 pullback level with a strong bullish engulfing  |
 | 2026-12-01 08:24 UTC | `ARBUSDT` | LONG | 0.11724 | 0.11616 | **-13.53** | `STOP_LOSS` | D1-A+ Fallback [trend_pullback] (c=0.72, q=1.88, ch=0.9) |
 | 2026-12-01 08:19 UTC | `UNIUSDT` | LONG | 4.9135 | 4.9223 | **+5.18** | `TRAILING_SL` | D1-A+ Fallback [trend_pullback] (c=0.74, q=1.70, ch=0.5) |
@@ -33,5 +33,3 @@
 | 2026-11-30 07:48 UTC | `SOLUSDT` | LONG | 71.8616 | 71.6485 | **-6.70** | `LLM_CLOSE` | gemini-3.6-flash: SOL shows relative strength with 15m ADX at 24.8 and clean lower wick rejecti |
 | 2026-11-30 06:19 UTC | `INJUSDT` | SHORT | 6.1272 | 5.9418 | **+26.35** | `TAKE_PROFIT` | gemini-3.6-flash: INJUSDT is a clear crypto laggard showing a high-volume upper rejection wick  |
 | 2026-11-30 04:33 UTC | `AUDUSD` | SHORT | 0.66452 | 0.66511 | **-6.08** | `LLM_CLOSE` | gemini-3.6-flash: Daily macro downtrend aligns with a 15m rejection at the 0.6668 local resista |
-| 2026-11-30 03:18 UTC | `ARBUSDT` | SHORT | 0.10997 | 0.11093 | **-15.19** | `LLM_CLOSE` | gemini-3.6-flash: HTF and 15m align in a strong downtrend while price pulls back to test the 15 |
-| 2026-11-30 02:54 UTC | `OPUSDT` | SHORT | 0.06928 | 0.06922 | **-0.08** | `STOP_LOSS` | gemini-3.6-flash: Strong 4H downtrend with a fresh 15m rejection candle at EMA20/50 resistance  |
