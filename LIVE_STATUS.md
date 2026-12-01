@@ -1,17 +1,18 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 07:52 UTC`
+**Updated:** `2026-12-01 08:06 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$905.11** | **-9.49%** | $896.81 | $47.0 | 21 | 23.8% | 0.48 | 10.26% |
+| **$917.62** | **-8.24%** | $900.48 | $46.2 | 21 | 23.8% | 0.48 | 10.26% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `BNBUSDT` | crypto | **LONG** | 562.35 | 562.34 | 558.30 | 569.60 | — | **-0.82** |
-| `UNIUSDT` | crypto | **LONG** | 4.9135 | 4.9440 | 4.8682 | 5.0083 | — | **+7.33** |
-| `BCHUSDT` | crypto | **LONG** | 215.76 | 215.50 | 213.68 | 220.15 | — | **-2.13** |
-| `ARBUSDT` | crypto | **LONG** | 0.11724 | 0.11740 | 0.11619 | 0.11942 | — | **+1.20** |
+| `BNBUSDT` | crypto | **LONG** | 562.35 | 564.18 | 558.30 | 569.60 | — | **+4.38** |
+| `UNIUSDT` | crypto | **LONG** | 4.9135 | 4.9690 | 4.9238 | 5.0083 | ✅ | **+13.52** |
+| `BCHUSDT` | crypto | **LONG** | 215.76 | 215.60 | 213.68 | 220.15 | — | **-1.56** |
+| `ARBUSDT` | crypto | **LONG** | 0.11724 | 0.11760 | 0.11619 | 0.11942 | — | **+3.47** |
+| `SOLUSDT` | crypto | **LONG** | 73.3520 | 73.3300 | 72.9745 | 74.1121 | — | **-1.71** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
