@@ -1,21 +1,21 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 09:24 UTC`
+**Updated:** `2026-12-01 09:36 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$906.42** | **-9.36%** | $892.37 | $38.4 | 23 | 26.1% | 0.47 | 11.71% |
+| **$911.90** | **-8.81%** | $894.72 | $38.4 | 24 | 29.2% | 0.5 | 11.71% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `BNBUSDT` | crypto | **LONG** | 562.35 | 566.27 | 564.08 | 569.60 | ✅ | **+10.92** |
-| `BCHUSDT` | crypto | **LONG** | 215.76 | 216.60 | 213.68 | 220.15 | — | **+4.16** |
-| `SOLUSDT` | crypto | **LONG** | 73.3520 | 73.3600 | 72.9745 | 74.1121 | — | **-0.84** |
-| `LINKUSDT` | crypto | **LONG** | 9.3658 | 9.3760 | 9.2800 | 9.5400 | — | **+0.99** |
+| `BCHUSDT` | crypto | **LONG** | 215.76 | 216.90 | 213.68 | 220.15 | — | **+5.88** |
+| `SOLUSDT` | crypto | **LONG** | 73.3520 | 73.5500 | 72.9745 | 74.1121 | — | **+4.70** |
+| `LINKUSDT` | crypto | **LONG** | 9.3658 | 9.3930 | 9.2800 | 9.5400 | — | **+4.06** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-01 09:29 UTC | `BNBUSDT` | LONG | 562.35 | 563.91 | **+6.07** | `TRAILING_SL` | gemini-3.6-flash: BNB rejected the 15m EMA20/50 pullback level with a strong bullish engulfing  |
 | 2026-12-01 08:24 UTC | `ARBUSDT` | LONG | 0.11724 | 0.11616 | **-13.53** | `STOP_LOSS` | D1-A+ Fallback [trend_pullback] (c=0.72, q=1.88, ch=0.9) |
 | 2026-12-01 08:19 UTC | `UNIUSDT` | LONG | 4.9135 | 4.9223 | **+5.18** | `TRAILING_SL` | D1-A+ Fallback [trend_pullback] (c=0.74, q=1.70, ch=0.5) |
 | 2026-12-01 02:33 UTC | `GBPUSD` | SHORT | 1.3037 | 1.3052 | **-7.62** | `LLM_CLOSE` | gemini-3.6-flash: GBPUSD is pulling back into the 15m EMA50 resistance within a very strong 4H  |
@@ -35,4 +35,3 @@
 | 2026-11-30 04:33 UTC | `AUDUSD` | SHORT | 0.66452 | 0.66511 | **-6.08** | `LLM_CLOSE` | gemini-3.6-flash: Daily macro downtrend aligns with a 15m rejection at the 0.6668 local resista |
 | 2026-11-30 03:18 UTC | `ARBUSDT` | SHORT | 0.10997 | 0.11093 | **-15.19** | `LLM_CLOSE` | gemini-3.6-flash: HTF and 15m align in a strong downtrend while price pulls back to test the 15 |
 | 2026-11-30 02:54 UTC | `OPUSDT` | SHORT | 0.06928 | 0.06922 | **-0.08** | `STOP_LOSS` | gemini-3.6-flash: Strong 4H downtrend with a fresh 15m rejection candle at EMA20/50 resistance  |
-| 2026-11-30 02:48 UTC | `UNIUSDT` | SHORT | 4.6146 | 4.6644 | **-9.57** | `LLM_CLOSE` | gemini-3.6-flash: HTF and 15m trends align in a clear downtrend with price consolidating under  |
