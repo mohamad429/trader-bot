@@ -1,9 +1,9 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 02:34 UTC`
+**Updated:** `2026-12-01 02:48 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$899.53** | **-10.05%** | $899.53 | $0.0 | 21 | 23.8% | 0.48 | 10.03% |
+| **$899.53** | **-10.05%** | $899.53 | $0.0 | 21 | 23.8% | 0.48 | 10.18% |
 
 ## Open Positions
 _No open positions._
