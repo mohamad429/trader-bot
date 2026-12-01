@@ -1,21 +1,21 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 13:33 UTC`
+**Updated:** `2026-12-01 13:52 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$861.96** | **-13.80%** | $878.68 | $49.2 | 27 | 29.6% | 0.47 | 13.93% |
+| **$847.17** | **-15.28%** | $850.88 | $12.3 | 30 | 26.7% | 0.42 | 15.24% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `BCHUSDT` | crypto | **LONG** | 215.76 | 215.20 | 213.68 | 220.15 | — | **-3.85** |
-| `INJUSDT` | crypto | **LONG** | 6.2379 | 6.2190 | 6.1450 | 6.4100 | — | **-2.94** |
-| `UNIUSDT` | crypto | **LONG** | 4.9565 | 4.9460 | 4.8850 | 5.0800 | — | **-2.24** |
-| `XAGUSDT` | metals | **LONG** | 44.5089 | 44.1500 | 44.0200 | 45.3300 | — | **-9.49** |
+| `UNIUSDT` | crypto | **LONG** | 4.9565 | 4.9350 | 4.8850 | 5.0800 | — | **-4.13** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-01 13:48 UTC | `INJUSDT` | LONG | 6.2379 | 6.1791 | **-8.69** | `LLM_CLOSE` | gemini-4-hydrogen: INJUSDT is a top-3 relative strength leader (+6.54% 24h) pulling back lightl |
+| 2026-12-01 13:48 UTC | `BCHUSDT` | LONG | 215.76 | 214.74 | **-7.12** | `LLM_CLOSE` | D1-A+ Fallback [trend_pullback] (c=0.85, q=1.89, ch=0.6) |
+| 2026-12-01 13:39 UTC | `XAGUSDT` | LONG | 44.5089 | 44.0112 | **-13.37** | `STOP_LOSS` | gemini-4-hydrogen: XAGUSDT leads precious metals (+1.42% 24h, +1.39% 4h) with aligned 4H bullis |
 | 2026-12-01 13:14 UTC | `AVAXUSDT` | LONG | 6.6620 | 6.6280 | **-13.46** | `STOP_LOSS` | D1-A+ Fallback [trend_pullback] (c=0.73, q=1.65, ch=0.8) |
 | 2026-12-01 10:03 UTC | `LINKUSDT` | LONG | 9.3658 | 9.3292 | **-8.29** | `LLM_CLOSE` | gemini-3.6-flash: Clean trend pullback rejection candle (+1.04 ATR) bouncing directly off 15m E |
 | 2026-12-01 09:54 UTC | `SOLUSDT` | LONG | 73.3520 | 73.4840 | **+4.98** | `TRAILING_SL` | D1-A+ Fallback [trend_pullback] (c=0.83, q=1.75, ch=0.5) |
@@ -33,6 +33,3 @@
 | 2026-11-30 12:54 UTC | `INJUSDT` | SHORT | 5.9032 | 5.8618 | **+12.12** | `TRAILING_SL` | gemini-4-hydrogen: INJUSDT is the weakest crypto laggard on the relative strength table (-2.21% |
 | 2026-11-30 10:18 UTC | `AVAXUSDT` | SHORT | 6.3871 | 6.4489 | **-14.83** | `STOP_LOSS` | gemini-3.6-flash: Strong 4H downtrend aligned with broader crypto market weakness following mul |
 | 2026-11-30 10:03 UTC | `INJUSDT` | SHORT | 5.9852 | 5.8418 | **+26.51** | `TAKE_PROFIT` | gemini-3.6-flash: INJ continues as the primary crypto laggard (-2.89% 24h) breaking down from a |
-| 2026-11-30 08:33 UTC | `XAGUSDT` | LONG | 44.4189 | 44.0912 | **-9.98** | `LLM_CLOSE` | gemini-3.6-flash: Strong bullish momentum on 4H aligned with a 15m pullback rejection candle of |
-| 2026-11-30 07:48 UTC | `SOLUSDT` | LONG | 71.8616 | 71.6485 | **-6.70** | `LLM_CLOSE` | gemini-3.6-flash: SOL shows relative strength with 15m ADX at 24.8 and clean lower wick rejecti |
-| 2026-11-30 06:19 UTC | `INJUSDT` | SHORT | 6.1272 | 5.9418 | **+26.35** | `TAKE_PROFIT` | gemini-3.6-flash: INJUSDT is a clear crypto laggard showing a high-volume upper rejection wick  |
