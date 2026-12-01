@@ -1,16 +1,16 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-01 09:36 UTC`
+**Updated:** `2026-12-01 09:48 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$911.90** | **-8.81%** | $894.72 | $38.4 | 24 | 29.2% | 0.5 | 11.71% |
+| **$910.74** | **-8.93%** | $898.97 | $27.4 | 24 | 29.2% | 0.5 | 11.71% |
 
 ## Open Positions
 | Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
 |---|---|---|---:|---:|---:|---:|:---:|---:|
-| `BCHUSDT` | crypto | **LONG** | 215.76 | 216.90 | 213.68 | 220.15 | — | **+5.88** |
-| `SOLUSDT` | crypto | **LONG** | 73.3520 | 73.5500 | 72.9745 | 74.1121 | — | **+4.70** |
-| `LINKUSDT` | crypto | **LONG** | 9.3658 | 9.3930 | 9.2800 | 9.5400 | — | **+4.06** |
+| `BCHUSDT` | crypto | **LONG** | 215.76 | 216.60 | 213.68 | 220.15 | — | **+4.16** |
+| `SOLUSDT` | crypto | **LONG** | 73.3520 | 73.7000 | 73.5060 | 74.1121 | ✅ | **+9.77** |
+| `LINKUSDT` | crypto | **LONG** | 9.3658 | 9.3680 | 9.2800 | 9.5400 | — | **-0.45** |
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
