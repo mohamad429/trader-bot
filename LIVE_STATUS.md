@@ -1,20 +1,19 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-08 08:39 UTC`
+**Updated:** `2026-12-08 20:53 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$834.36** | **-16.56%** | $835.68 | $36.1 | 31 | 25.8% | 0.4 | 16.34% |
+| **$796.02** | **-20.40%** | $796.02 | $0.0 | 34 | 23.5% | 0.35 | 20.52% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `DOGEUSDT` | crypto | **SHORT** | 0.04879 | 0.04880 | 0.04912 | 0.04784 | — | **-1.64** |
-| `LTCUSDT` | crypto | **SHORT** | 35.4993 | 35.5100 | 35.8800 | 34.7500 | — | **-0.83** |
-| `AVAXUSDT` | crypto | **SHORT** | 5.6873 | 5.6890 | 5.7350 | 5.5450 | — | **-1.03** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-08 08:54 UTC | `AVAXUSDT` | SHORT | 5.6873 | 5.7367 | **-12.54** | `STOP_LOSS` | gemini-3.6-flash: AVAX displays repeated upper rejection wicks near local resistance 5.72 on th |
+| 2026-12-08 09:04 UTC | `LTCUSDT` | SHORT | 35.4993 | 35.8908 | **-12.55** | `STOP_LOSS` | gemini-3.6-flash: LTC is breaking down with a high-volume strong body red candle below 15m EMA5 |
+| 2026-12-08 08:49 UTC | `DOGEUSDT` | SHORT | 0.04879 | 0.04913 | **-16.77** | `STOP_LOSS` | gemini-3.6-flash: DOGE formed a high-volume 15m upper rejection wick (+0.82 ATR) right at the E |
 | 2026-12-01 14:14 UTC | `UNIUSDT` | LONG | 4.9565 | 4.8835 | **-13.43** | `STOP_LOSS` | gemini-4-hydrogen: UNIUSDT is a top crypto relative strength leader (+5.82% 24h, +0.28% 1h) exe |
 | 2026-12-01 13:48 UTC | `INJUSDT` | LONG | 6.2379 | 6.1791 | **-8.69** | `LLM_CLOSE` | gemini-4-hydrogen: INJUSDT is a top-3 relative strength leader (+6.54% 24h) pulling back lightl |
 | 2026-12-01 13:48 UTC | `BCHUSDT` | LONG | 215.76 | 214.74 | **-7.12** | `LLM_CLOSE` | D1-A+ Fallback [trend_pullback] (c=0.85, q=1.89, ch=0.6) |
@@ -32,6 +31,3 @@
 | 2026-11-30 20:59 UTC | `AUDUSD` | SHORT | 0.66077 | 0.66237 | **-19.66** | `STOP_LOSS` | gemma-4-26b-a4b-it: High-volume upper rejection wick at local resistance aligns with 4H strong  |
 | 2026-11-30 20:54 UTC | `PAXGUSDT` | SHORT | 3633.24 | 3624.72 | **+7.61** | `TRAILING_SL` | gemma-4-31b-it: HTF 4H strong downtrend aligns with 15m pullback rejection at EMA50 and local r |
 | 2026-11-30 20:48 UTC | `SUIUSDT` | SHORT | 0.64721 | 0.65320 | **-3.17** | `LLM_CLOSE` | gemini-3.6-flash: Fresh 15m breakdown candle lost local consolidation support in alignment with |
-| 2026-11-30 14:09 UTC | `ARBUSDT` | SHORT | 0.10857 | 0.10663 | **+19.19** | `TAKE_PROFIT` | gemma-4-26b-a4b-it: Price rejected the 15m EMA20/50 area with a long upper wick, signaling a fa |
-| 2026-11-30 12:54 UTC | `INJUSDT` | SHORT | 5.9032 | 5.8618 | **+12.12** | `TRAILING_SL` | gemini-4-hydrogen: INJUSDT is the weakest crypto laggard on the relative strength table (-2.21% |
-| 2026-11-30 10:18 UTC | `AVAXUSDT` | SHORT | 6.3871 | 6.4489 | **-14.83** | `STOP_LOSS` | gemini-3.6-flash: Strong 4H downtrend aligned with broader crypto market weakness following mul |
