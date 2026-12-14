@@ -1,18 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-13 14:09 UTC`
+**Updated:** `2026-12-14 05:04 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$793.08** | **-20.69%** | $793.49 | $10.1 | 36 | 25.0% | 0.36 | 21.71% |
+| **$798.67** | **-20.13%** | $798.67 | $0.0 | 37 | 27.0% | 0.38 | 21.71% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `INJUSDT` | crypto | **SHORT** | 4.8475 | 4.8490 | 4.8830 | 4.7400 | — | **-1.11** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-13 17:29 UTC | `INJUSDT` | SHORT | 4.8475 | 4.8388 | **+4.49** | `TRAILING_SL` | gemini-4-hydrogen: INJUSDT is a top relative-strength crypto laggard (-0.55% 24h, -1.00% 4h) al |
 | 2026-12-10 13:34 UTC | `NEARUSDT` | SHORT | 2.8162 | 2.7979 | **+10.12** | `TRAILING_SL` | gemini-3.6-flash: NEAR completed a weak counter-trend bounce into local resistance, leaving bac |
 | 2026-12-09 07:09 UTC | `LINKUSDT` | SHORT | 7.1559 | 7.2272 | **-11.95** | `STOP_LOSS` | gemini-4-hydrogen: LINKUSDT is a clear relative-strength laggard (-3.83% 24h) with strong downt |
 | 2026-12-08 08:54 UTC | `AVAXUSDT` | SHORT | 5.6873 | 5.7367 | **-12.54** | `STOP_LOSS` | gemini-3.6-flash: AVAX displays repeated upper rejection wicks near local resistance 5.72 on th |
@@ -32,4 +31,3 @@
 | 2026-12-01 01:54 UTC | `AUDUSD` | SHORT | 0.66153 | 0.66357 | **-18.48** | `STOP_LOSS` | gemma-4-26b-a4b-it: Price rejected the recent high with high-volume upper wicks, signaling a fa |
 | 2026-11-30 23:18 UTC | `BTCUSDT` | SHORT | 58832.44 | 59790.18 | **-19.28** | `STOP_LOSS` | gemma-4-26b-a4b-it: Liquidity sweep of recent 15m highs with a large rejection wick. High-convi |
 | 2026-11-30 22:04 UTC | `INJUSDT` | SHORT | 5.8922 | 5.9618 | **-19.27** | `STOP_LOSS` | gemma-4-26b-a4b-it: INJ is a primary crypto laggard in a 4H downtrend, currently showing clear  |
-| 2026-11-30 20:59 UTC | `AUDUSD` | SHORT | 0.66077 | 0.66237 | **-19.66** | `STOP_LOSS` | gemma-4-26b-a4b-it: High-volume upper rejection wick at local resistance aligns with 4H strong  |
