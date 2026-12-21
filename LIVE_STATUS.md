@@ -1,18 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-21 06:24 UTC`
+**Updated:** `2026-12-21 15:57 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$801.76** | **-19.82%** | $802.15 | $14.4 | 39 | 28.2% | 0.42 | 21.71% |
+| **$812.00** | **-18.80%** | $812.00 | $0.0 | 40 | 30.0% | 0.44 | 21.71% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `OPUSDT` | crypto | **SHORT** | 0.06048 | 0.06050 | 0.06115 | 0.05890 | — | **-1.04** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-21 11:04 UTC | `OPUSDT` | SHORT | 0.06048 | 0.06016 | **+9.20** | `TRAILING_SL` | gemini-3.8-flash: OP aligns cleanly with Daily and 4H strong downtrends as a proven relative la |
 | 2026-12-20 10:54 UTC | `OPUSDT` | SHORT | 0.06288 | 0.06192 | **+18.43** | `TAKE_PROFIT` | gemini-3.8-flash: OP is the clear relative strength laggard (-4.11% 24h) completing a textbook  |
 | 2026-12-19 17:27 UTC | `BTCUSDT` | LONG | 47231.22 | 46719.83 | **-14.31** | `STOP_LOSS` | gemini-4-hydrogen: BTCUSDT shows the cleanest relative stability (+0.04% 4h) while consolidatin |
 | 2026-12-13 17:29 UTC | `INJUSDT` | SHORT | 4.8475 | 4.8388 | **+4.49** | `TRAILING_SL` | gemini-4-hydrogen: INJUSDT is a top relative-strength crypto laggard (-0.55% 24h, -1.00% 4h) al |
@@ -32,4 +31,3 @@
 | 2026-12-01 08:24 UTC | `ARBUSDT` | LONG | 0.11724 | 0.11616 | **-13.53** | `STOP_LOSS` | D1-A+ Fallback [trend_pullback] (c=0.72, q=1.88, ch=0.9) |
 | 2026-12-01 08:19 UTC | `UNIUSDT` | LONG | 4.9135 | 4.9223 | **+5.18** | `TRAILING_SL` | D1-A+ Fallback [trend_pullback] (c=0.74, q=1.70, ch=0.5) |
 | 2026-12-01 02:33 UTC | `GBPUSD` | SHORT | 1.3037 | 1.3052 | **-7.62** | `LLM_CLOSE` | gemini-3.6-flash: GBPUSD is pulling back into the 15m EMA50 resistance within a very strong 4H  |
-| 2026-12-01 01:54 UTC | `AUDUSD` | SHORT | 0.66153 | 0.66357 | **-18.48** | `STOP_LOSS` | gemma-4-26b-a4b-it: Price rejected the recent high with high-volume upper wicks, signaling a fa |
