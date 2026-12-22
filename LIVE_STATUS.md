@@ -1,18 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-22 03:41 UTC`
+**Updated:** `2026-12-22 10:49 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$811.31** | **-18.87%** | $811.57 | $11.1 | 40 | 30.0% | 0.44 | 21.71% |
+| **$828.63** | **-17.14%** | $828.63 | $0.0 | 41 | 31.7% | 0.49 | 21.71% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `NEARUSDT` | crypto | **SHORT** | 2.1594 | 2.1600 | 2.1870 | 2.1150 | — | **-0.69** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-22 05:24 UTC | `NEARUSDT` | SHORT | 2.1594 | 2.1156 | **+16.63** | `TAKE_PROFIT` | gemini-4-hydrogen: NEARUSDT is the weakest crypto relative-strength laggard (-6.2% 24h) aligned |
 | 2026-12-21 11:04 UTC | `OPUSDT` | SHORT | 0.06048 | 0.06016 | **+9.20** | `TRAILING_SL` | gemini-3.8-flash: OP aligns cleanly with Daily and 4H strong downtrends as a proven relative la |
 | 2026-12-20 10:54 UTC | `OPUSDT` | SHORT | 0.06288 | 0.06192 | **+18.43** | `TAKE_PROFIT` | gemini-3.8-flash: OP is the clear relative strength laggard (-4.11% 24h) completing a textbook  |
 | 2026-12-19 17:27 UTC | `BTCUSDT` | LONG | 47231.22 | 46719.83 | **-14.31** | `STOP_LOSS` | gemini-4-hydrogen: BTCUSDT shows the cleanest relative stability (+0.04% 4h) while consolidatin |
@@ -32,4 +31,3 @@
 | 2026-12-01 09:29 UTC | `BNBUSDT` | LONG | 562.35 | 563.91 | **+6.07** | `TRAILING_SL` | gemini-3.6-flash: BNB rejected the 15m EMA20/50 pullback level with a strong bullish engulfing  |
 | 2026-12-01 08:24 UTC | `ARBUSDT` | LONG | 0.11724 | 0.11616 | **-13.53** | `STOP_LOSS` | D1-A+ Fallback [trend_pullback] (c=0.72, q=1.88, ch=0.9) |
 | 2026-12-01 08:19 UTC | `UNIUSDT` | LONG | 4.9135 | 4.9223 | **+5.18** | `TRAILING_SL` | D1-A+ Fallback [trend_pullback] (c=0.74, q=1.70, ch=0.5) |
-| 2026-12-01 02:33 UTC | `GBPUSD` | SHORT | 1.3037 | 1.3052 | **-7.62** | `LLM_CLOSE` | gemini-3.6-flash: GBPUSD is pulling back into the 15m EMA50 resistance within a very strong 4H  |
