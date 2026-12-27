@@ -1,18 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-27 01:33 UTC`
+**Updated:** `2026-12-27 14:49 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$815.47** | **-18.45%** | $815.74 | $11.1 | 42 | 31.0% | 0.48 | 21.71% |
+| **$833.87** | **-16.61%** | $833.87 | $0.0 | 43 | 32.6% | 0.53 | 21.71% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `UNIUSDT` | crypto | **LONG** | 4.5084 | 4.5070 | 4.4530 | 4.6170 | — | **-0.72** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-27 08:24 UTC | `UNIUSDT` | LONG | 4.5084 | 4.6156 | **+17.68** | `TAKE_PROFIT` | gemini-4-hydrogen: UNIUSDT shows strong relative strength (0.0% 24h vs BTC -1.4%) with aligned  |
 | 2026-12-23 22:19 UTC | `NEARUSDT` | SHORT | 2.1923 | 2.2267 | **-12.44** | `STOP_LOSS` | gemini-4-hydrogen: NEARUSDT is the weakest 1h crypto laggard (-1.75% 1h, -3.06% 24h) aligned wi |
 | 2026-12-22 05:24 UTC | `NEARUSDT` | SHORT | 2.1594 | 2.1156 | **+16.63** | `TAKE_PROFIT` | gemini-4-hydrogen: NEARUSDT is the weakest crypto relative-strength laggard (-6.2% 24h) aligned |
 | 2026-12-21 11:04 UTC | `OPUSDT` | SHORT | 0.06048 | 0.06016 | **+9.20** | `TRAILING_SL` | gemini-3.8-flash: OP aligns cleanly with Daily and 4H strong downtrends as a proven relative la |
@@ -32,4 +31,3 @@
 | 2026-12-01 10:03 UTC | `LINKUSDT` | LONG | 9.3658 | 9.3292 | **-8.29** | `LLM_CLOSE` | gemini-3.6-flash: Clean trend pullback rejection candle (+1.04 ATR) bouncing directly off 15m E |
 | 2026-12-01 09:54 UTC | `SOLUSDT` | LONG | 73.3520 | 73.4840 | **+4.98** | `TRAILING_SL` | D1-A+ Fallback [trend_pullback] (c=0.83, q=1.75, ch=0.5) |
 | 2026-12-01 09:29 UTC | `BNBUSDT` | LONG | 562.35 | 563.91 | **+6.07** | `TRAILING_SL` | gemini-3.6-flash: BNB rejected the 15m EMA20/50 pullback level with a strong bullish engulfing  |
-| 2026-12-01 08:24 UTC | `ARBUSDT` | LONG | 0.11724 | 0.11616 | **-13.53** | `STOP_LOSS` | D1-A+ Fallback [trend_pullback] (c=0.72, q=1.88, ch=0.9) |
