@@ -1,18 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-29 12:03 UTC`
+**Updated:** `2026-12-29 19:47 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$837.96** | **-16.20%** | $838.30 | $11.1 | 44 | 34.1% | 0.54 | 21.71% |
+| **$826.29** | **-17.37%** | $826.29 | $0.0 | 45 | 33.3% | 0.52 | 21.71% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `AAVEUSDT` | crypto | **LONG** | 95.4386 | 95.4100 | 94.5000 | 98.2000 | — | **-0.90** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-29 15:09 UTC | `AAVEUSDT` | LONG | 95.4386 | 94.4716 | **-12.57** | `STOP_LOSS` | gemini-3.6-flash: AAVE maintains a 4H strong uptrend and recently completed a sharp liquidity s |
 | 2026-12-28 15:29 UTC | `XRPUSDT` | SHORT | 0.76747 | 0.76585 | **+4.99** | `TRAILING_SL` | gemini-4-hydrogen: XRP is the weakest relative-strength laggard among candidates (-4.86% 24h, - |
 | 2026-12-27 08:24 UTC | `UNIUSDT` | LONG | 4.5084 | 4.6156 | **+17.68** | `TAKE_PROFIT` | gemini-4-hydrogen: UNIUSDT shows strong relative strength (0.0% 24h vs BTC -1.4%) with aligned  |
 | 2026-12-23 22:19 UTC | `NEARUSDT` | SHORT | 2.1923 | 2.2267 | **-12.44** | `STOP_LOSS` | gemini-4-hydrogen: NEARUSDT is the weakest 1h crypto laggard (-1.75% 1h, -3.06% 24h) aligned wi |
@@ -32,4 +31,3 @@
 | 2026-12-01 13:39 UTC | `XAGUSDT` | LONG | 44.5089 | 44.0112 | **-13.37** | `STOP_LOSS` | gemini-4-hydrogen: XAGUSDT leads precious metals (+1.42% 24h, +1.39% 4h) with aligned 4H bullis |
 | 2026-12-01 13:14 UTC | `AVAXUSDT` | LONG | 6.6620 | 6.6280 | **-13.46** | `STOP_LOSS` | D1-A+ Fallback [trend_pullback] (c=0.73, q=1.65, ch=0.8) |
 | 2026-12-01 10:03 UTC | `LINKUSDT` | LONG | 9.3658 | 9.3292 | **-8.29** | `LLM_CLOSE` | gemini-3.6-flash: Clean trend pullback rejection candle (+1.04 ATR) bouncing directly off 15m E |
-| 2026-12-01 09:54 UTC | `SOLUSDT` | LONG | 73.3520 | 73.4840 | **+4.98** | `TRAILING_SL` | D1-A+ Fallback [trend_pullback] (c=0.83, q=1.75, ch=0.5) |
