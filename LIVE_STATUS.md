@@ -1,18 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-30 07:41 UTC`
+**Updated:** `2026-12-30 21:41 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$824.89** | **-17.51%** | $825.45 | $10.2 | 45 | 33.3% | 0.52 | 21.71% |
+| **$840.91** | **-15.91%** | $840.91 | $0.0 | 46 | 34.8% | 0.56 | 21.71% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `PAXGUSDT` | metals | **SHORT** | 3544.14 | 3544.85 | 3557.00 | 3520.00 | — | **-1.40** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-30 11:59 UTC | `PAXGUSDT` | SHORT | 3544.14 | 3520.70 | **+14.62** | `TAKE_PROFIT` | gemini-3.6-flash: PAXG aligns with Daily and 4H strong downtrends following a macro yield spike |
 | 2026-12-29 15:09 UTC | `AAVEUSDT` | LONG | 95.4386 | 94.4716 | **-12.57** | `STOP_LOSS` | gemini-3.6-flash: AAVE maintains a 4H strong uptrend and recently completed a sharp liquidity s |
 | 2026-12-28 15:29 UTC | `XRPUSDT` | SHORT | 0.76747 | 0.76585 | **+4.99** | `TRAILING_SL` | gemini-4-hydrogen: XRP is the weakest relative-strength laggard among candidates (-4.86% 24h, - |
 | 2026-12-27 08:24 UTC | `UNIUSDT` | LONG | 4.5084 | 4.6156 | **+17.68** | `TAKE_PROFIT` | gemini-4-hydrogen: UNIUSDT shows strong relative strength (0.0% 24h vs BTC -1.4%) with aligned  |
@@ -32,4 +31,3 @@
 | 2026-12-01 13:48 UTC | `BCHUSDT` | LONG | 215.76 | 214.74 | **-7.12** | `LLM_CLOSE` | D1-A+ Fallback [trend_pullback] (c=0.85, q=1.89, ch=0.6) |
 | 2026-12-01 13:39 UTC | `XAGUSDT` | LONG | 44.5089 | 44.0112 | **-13.37** | `STOP_LOSS` | gemini-4-hydrogen: XAGUSDT leads precious metals (+1.42% 24h, +1.39% 4h) with aligned 4H bullis |
 | 2026-12-01 13:14 UTC | `AVAXUSDT` | LONG | 6.6620 | 6.6280 | **-13.46** | `STOP_LOSS` | D1-A+ Fallback [trend_pullback] (c=0.73, q=1.65, ch=0.8) |
-| 2026-12-01 10:03 UTC | `LINKUSDT` | LONG | 9.3658 | 9.3292 | **-8.29** | `LLM_CLOSE` | gemini-3.6-flash: Clean trend pullback rejection candle (+1.04 ATR) bouncing directly off 15m E |
