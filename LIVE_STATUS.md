@@ -1,18 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2026-12-31 02:01 UTC`
+**Updated:** `2026-12-31 16:58 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$840.33** | **-15.97%** | $840.55 | $11.7 | 46 | 34.8% | 0.56 | 21.71% |
+| **$833.72** | **-16.63%** | $833.72 | $0.0 | 47 | 34.0% | 0.55 | 21.71% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `DOGEUSDT` | crypto | **SHORT** | 0.04768 | 0.04769 | 0.04845 | 0.04585 | — | **-0.58** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2026-12-31 13:59 UTC | `DOGEUSDT` | SHORT | 0.04768 | 0.04810 | **-7.19** | `TIME_STOP` | gemini-3.6-flash: DOGE printed a high-volume upper rejection wick at 0.04839, breaking back dow |
 | 2026-12-30 11:59 UTC | `PAXGUSDT` | SHORT | 3544.14 | 3520.70 | **+14.62** | `TAKE_PROFIT` | gemini-3.6-flash: PAXG aligns with Daily and 4H strong downtrends following a macro yield spike |
 | 2026-12-29 15:09 UTC | `AAVEUSDT` | LONG | 95.4386 | 94.4716 | **-12.57** | `STOP_LOSS` | gemini-3.6-flash: AAVE maintains a 4H strong uptrend and recently completed a sharp liquidity s |
 | 2026-12-28 15:29 UTC | `XRPUSDT` | SHORT | 0.76747 | 0.76585 | **+4.99** | `TRAILING_SL` | gemini-4-hydrogen: XRP is the weakest relative-strength laggard among candidates (-4.86% 24h, - |
@@ -32,4 +31,3 @@
 | 2026-12-01 13:48 UTC | `INJUSDT` | LONG | 6.2379 | 6.1791 | **-8.69** | `LLM_CLOSE` | gemini-4-hydrogen: INJUSDT is a top-3 relative strength leader (+6.54% 24h) pulling back lightl |
 | 2026-12-01 13:48 UTC | `BCHUSDT` | LONG | 215.76 | 214.74 | **-7.12** | `LLM_CLOSE` | D1-A+ Fallback [trend_pullback] (c=0.85, q=1.89, ch=0.6) |
 | 2026-12-01 13:39 UTC | `XAGUSDT` | LONG | 44.5089 | 44.0112 | **-13.37** | `STOP_LOSS` | gemini-4-hydrogen: XAGUSDT leads precious metals (+1.42% 24h, +1.39% 4h) with aligned 4H bullis |
-| 2026-12-01 13:14 UTC | `AVAXUSDT` | LONG | 6.6620 | 6.6280 | **-13.46** | `STOP_LOSS` | D1-A+ Fallback [trend_pullback] (c=0.73, q=1.65, ch=0.8) |
