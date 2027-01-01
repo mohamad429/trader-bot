@@ -1,18 +1,17 @@
 # Live Paper Portfolio Status
-**Updated:** `2027-01-01 10:54 UTC`
+**Updated:** `2027-01-01 18:43 UTC`
 
 | Equity | Return | Cash | Open Heat | Trades | Win Rate | Profit Factor | Max DD |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| **$831.94** | **-16.81%** | $832.54 | $9.5 | 47 | 34.0% | 0.55 | 21.71% |
+| **$821.21** | **-17.88%** | $821.21 | $0.0 | 48 | 33.3% | 0.53 | 21.71% |
 
 ## Open Positions
-| Symbol | Class | Side | Entry | Mark | SL | TP | Partial | PnL $ |
-|---|---|---|---:|---:|---:|---:|:---:|---:|
-| `AUDUSD` | forex | **SHORT** | 0.64691 | 0.64697 | 0.64795 | 0.64450 | — | **-1.77** |
+_No open positions._
 
 ## Recent Closed Trades
 | Closed (UTC) | Symbol | Side | Entry | Exit | PnL $ | Reason | Thesis |
 |---|---|---|---:|---:|---:|---|---|
+| 2027-01-01 11:39 UTC | `AUDUSD` | SHORT | 0.64691 | 0.64801 | **-12.51** | `STOP_LOSS` | gemini-3.8-flash: AUDUSD aligns in a strong downtrend across Daily, 4H, and 15m timeframes with |
 | 2026-12-31 13:59 UTC | `DOGEUSDT` | SHORT | 0.04768 | 0.04810 | **-7.19** | `TIME_STOP` | gemini-3.6-flash: DOGE printed a high-volume upper rejection wick at 0.04839, breaking back dow |
 | 2026-12-30 11:59 UTC | `PAXGUSDT` | SHORT | 3544.14 | 3520.70 | **+14.62** | `TAKE_PROFIT` | gemini-3.6-flash: PAXG aligns with Daily and 4H strong downtrends following a macro yield spike |
 | 2026-12-29 15:09 UTC | `AAVEUSDT` | LONG | 95.4386 | 94.4716 | **-12.57** | `STOP_LOSS` | gemini-3.6-flash: AAVE maintains a 4H strong uptrend and recently completed a sharp liquidity s |
@@ -32,4 +31,3 @@
 | 2026-12-01 14:14 UTC | `UNIUSDT` | LONG | 4.9565 | 4.8835 | **-13.43** | `STOP_LOSS` | gemini-4-hydrogen: UNIUSDT is a top crypto relative strength leader (+5.82% 24h, +0.28% 1h) exe |
 | 2026-12-01 13:48 UTC | `INJUSDT` | LONG | 6.2379 | 6.1791 | **-8.69** | `LLM_CLOSE` | gemini-4-hydrogen: INJUSDT is a top-3 relative strength leader (+6.54% 24h) pulling back lightl |
 | 2026-12-01 13:48 UTC | `BCHUSDT` | LONG | 215.76 | 214.74 | **-7.12** | `LLM_CLOSE` | D1-A+ Fallback [trend_pullback] (c=0.85, q=1.89, ch=0.6) |
-| 2026-12-01 13:39 UTC | `XAGUSDT` | LONG | 44.5089 | 44.0112 | **-13.37** | `STOP_LOSS` | gemini-4-hydrogen: XAGUSDT leads precious metals (+1.42% 24h, +1.39% 4h) with aligned 4H bullis |
